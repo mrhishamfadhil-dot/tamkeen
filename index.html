@@ -1,0 +1,2448 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<title>تمكين: نتنافس لنتمكّن</title>
+<meta name="description" content="تمكين: مسابقة فيزياء صفّية تفاعلية للصف العاشر بأسئلة الاختبارات الرسمية وكتابَي الطالب والنشاط. يختار المعلم نطاق الأسئلة ومصدرها، وتختار عجلة دوّارة المجموعة أو الطالب، مع مؤقت ولوحة نتائج وألقاب ومحكم صغير. واجهة داكنة بألوان فيروزية وكهرمانية.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800;900&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#070b18;
+  --bg2:#0e1630;
+  --panel:#121b3a;
+  --panel-line:#233064;
+  --accent:#00e5c7;
+  --accent-dim:#0a3d3a;
+  --amber:#ffb020;
+  --good:#3ddc84;
+  --bad:#ff5470;
+  --text:#eef2ff;
+  --text-dim:#9aa8d4;
+  --text-faint:#5c6796;
+  --glow: 0 0 40px rgba(0,229,199,.25);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  background:
+    radial-gradient(ellipse 900px 500px at 15% -10%, rgba(0,229,199,.10), transparent 60%),
+    radial-gradient(ellipse 700px 500px at 100% 10%, rgba(255,176,32,.08), transparent 55%),
+    var(--bg);
+  color:var(--text);
+  font-family:"Tajawal","Segoe UI",sans-serif;
+  direction:rtl;
+  min-height:100%;
+  padding:16px;
+  padding-top:calc(16px + env(safe-area-inset-top,0px));
+  padding-bottom:calc(16px + env(safe-area-inset-bottom,0px));
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+}
+h1,h2,h3{font-family:"Cairo","Tajawal",sans-serif;margin:0;text-wrap:balance}
+[hidden]{display:none!important}
+button{font-family:inherit;cursor:pointer;border:none}
+::selection{background:var(--accent);color:#04120f}
+
+/* ---------- shell ---------- */
+.shell{width:100%;max-width:min(2400px,99vw);display:flex;flex-direction:column;gap:14px;flex:1}
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:10px 16px;background:var(--panel);border:1px solid var(--panel-line);
+  border-radius:14px;
+}
+.brand{display:flex;align-items:center;gap:10px;font-family:"Cairo",sans-serif;font-weight:800;font-size:16px}
+.brand .bolt{color:var(--accent);filter:drop-shadow(0 0 6px rgba(0,229,199,.7))}
+.topbtns{display:flex;gap:10px}
+.iconbtn{
+  background:var(--bg2);border:1px solid var(--panel-line);color:var(--text-dim);
+  width:56px;height:56px;border-radius:14px;display:flex;align-items:center;justify-content:center;
+  font-size:28px;transition:.15s;
+}
+.iconbtn:hover{border-color:var(--accent);color:var(--accent)}
+
+.stage{
+  flex:1;background:var(--panel);border:1px solid var(--panel-line);border-radius:20px;
+  padding:28px;display:flex;flex-direction:column;gap:18px;position:relative;overflow:visible;
+  box-shadow:0 20px 60px rgba(0,0,0,.35);
+}
+.stage::before{
+  content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(180deg, rgba(0,229,199,.05), transparent 30%);
+}
+.screen{display:flex;flex-direction:column;gap:18px;animation:rise .35s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.screen{animation:none}}
+
+footer.credit{
+  text-align:center;color:var(--text-faint);font-size:18px;padding:16px 0 10px;line-height:1.9;
+}
+footer.credit .credit-version{
+  font-family:"Cairo",sans-serif;font-weight:800;font-size:20px;color:var(--text-dim);
+}
+
+/* ---------- title screen ---------- */
+.title-wrap{align-items:center;text-align:center;justify-content:center;flex:1;padding:28px 10px}
+.hero-badge{
+  font-family:"Cairo",sans-serif;font-weight:900;letter-spacing:1px;color:var(--accent);
+  font-size:19px;background:var(--accent-dim);border:1px solid rgba(0,229,199,.4);
+  padding:11px 24px;border-radius:999px;display:inline-block;margin:0 auto 6px;
+}
+.hero-title{
+  font-size:clamp(46px,9vw,84px);font-weight:900;
+  background:linear-gradient(90deg,#fff,var(--accent) 60%,var(--amber));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 30px rgba(0,229,199,.25));
+  line-height:1.15;
+}
+.hero-tagline{font-family:"Cairo",sans-serif;font-weight:800;font-size:clamp(26px,4.5vw,40px);color:var(--amber);margin-top:2px;line-height:1.4}
+.hero-sub{color:var(--text-dim);font-size:25px;max-width:820px;margin:10px auto 0;line-height:1.75}
+.credit-block{
+  margin-top:30px;padding:32px 42px;background:var(--bg2);border:1px solid var(--panel-line);
+  border-radius:20px;display:flex;flex-direction:column;gap:12px;align-items:center;
+  width:100%;max-width:1100px;
+}
+.credit-name{font-family:"Cairo",sans-serif;font-weight:800;font-size:34px}
+.credit-pills{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.pill{
+  font-size:18px;padding:9px 20px;border-radius:999px;background:var(--panel);
+  border:1px solid var(--panel-line);color:var(--text-dim);
+}
+.pill.b{border-color:rgba(0,229,199,.35);color:var(--accent)}
+.credit-insta{
+  display:flex;align-items:center;gap:18px;margin-top:10px;padding-top:20px;
+  border-top:1px dashed var(--panel-line);width:100%;justify-content:center;
+}
+.insta-qr{
+  display:block;width:96px;height:96px;flex-shrink:0;background:#fff;border-radius:12px;
+  padding:7px;box-shadow:0 4px 14px rgba(0,0,0,.3);transition:.15s;
+}
+.insta-qr:hover{transform:scale(1.06)}
+.insta-qr svg{display:block;width:100%;height:100%}
+.insta-info{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.insta-label{font-size:18px;color:var(--text-dim)}
+.insta-handle{font-family:"Cairo",sans-serif;font-weight:800;font-size:26px;color:var(--accent);text-decoration:none}
+.insta-handle:hover{text-decoration:underline}
+.credit-copyright{font-size:19px;color:var(--text-faint);text-align:center;line-height:1.8;margin-top:4px}
+.big-btn{
+  margin-top:30px;font-family:"Cairo",sans-serif;font-weight:800;font-size:24px;
+  background:linear-gradient(135deg,var(--accent),#00b8a0);color:#03231e;
+  padding:20px 60px;border-radius:18px;box-shadow:0 12px 30px rgba(0,229,199,.28);
+  transition:.15s;
+}
+.big-btn:hover{transform:translateY(-2px);box-shadow:0 16px 36px rgba(0,229,199,.4)}
+.big-btn:active{transform:translateY(0)}
+.big-btn.warn{background:linear-gradient(135deg,var(--amber),#c97e00);color:#2a1900;box-shadow:0 12px 30px rgba(255,176,32,.25)}
+.big-btn.ghost{background:transparent;border:1.5px solid var(--panel-line);color:var(--text);box-shadow:none}
+.big-btn.ghost:hover{border-color:var(--accent);color:var(--accent)}
+.big-btn:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
+.title-btn-row{margin-top:30px}
+.title-btn-row .big-btn{margin-top:0}
+
+/* ---------- setup screen ---------- */
+.step-label{font-family:"Cairo",sans-serif;font-weight:800;font-size:15px;color:var(--accent);display:flex;align-items:center;gap:8px}
+.step-label .n{
+  width:24px;height:24px;border-radius:50%;background:var(--accent-dim);border:1px solid var(--accent);
+  display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;
+}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{
+  flex:1;min-width:110px;padding:12px 14px;background:var(--bg2);border:1px solid var(--panel-line);
+  border-radius:12px;color:var(--text-dim);font-weight:700;font-size:14px;transition:.15s;
+}
+.seg button.on{background:var(--accent-dim);border-color:var(--accent);color:var(--accent)}
+.src-check-grid{display:flex;gap:8px;flex-wrap:wrap}
+.src-check{
+  flex:1;min-width:180px;display:flex;align-items:center;gap:9px;padding:12px 14px;
+  background:var(--bg2);border:1px solid var(--panel-line);border-radius:12px;cursor:pointer;transition:.15s;
+}
+.src-check:hover{border-color:var(--text-dim)}
+.src-check input[type=checkbox]{width:19px;height:19px;accent-color:var(--accent);flex-shrink:0;cursor:pointer}
+.src-check.on{background:var(--accent-dim);border-color:var(--accent)}
+.src-check-label{font-weight:700;font-size:14px;color:var(--text)}
+.src-check-count{font-size:11.5px;color:var(--text-dim);opacity:.8;margin-inline-start:auto;white-space:nowrap}
+/* multi-unit picker (نطاق: عدة وحدات) */
+.units-box{display:flex;flex-direction:column;gap:12px;background:var(--bg2);border:1px solid var(--panel-line);border-radius:14px;padding:14px}
+.units-range{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13.5px;color:var(--text-dim);font-weight:700}
+.units-range select{width:auto;flex:1;min-width:120px;padding:9px 11px;font-size:13.5px;background:var(--panel)}
+.unit-check-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:8px}
+.unit-check-grid .src-check-label{white-space:nowrap}
+.unit-check-grid .src-check{min-width:0;background:var(--panel)}
+.unit-check-grid .src-check.on{background:var(--accent-dim)}
+.unit-check-grid .src-check.empty{opacity:.55}
+.units-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.units-summary{font-size:13px;color:var(--text-dim);line-height:1.7}
+.units-summary b{color:var(--accent);font-family:"Cairo",sans-serif}
+.units-summary.warn{color:var(--amber)}
+select{
+  width:100%;padding:12px 14px;background:var(--bg2);border:1px solid var(--panel-line);border-radius:12px;
+  color:var(--text);font-family:inherit;font-size:14px;
+}
+.field-row{display:flex;flex-direction:column;gap:8px}
+.mode-cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:520px){.mode-cards{grid-template-columns:1fr}}
+.mode-card{
+  background:var(--bg2);border:2px solid var(--panel-line);border-radius:16px;padding:18px;
+  text-align:center;transition:.15s;display:flex;flex-direction:column;gap:6px;align-items:center;
+}
+.mode-card .ic{font-size:30px}
+.mode-card .t{font-family:"Cairo",sans-serif;font-weight:800;font-size:15px}
+.mode-card .d{color:var(--text-dim);font-size:12.5px}
+.mode-card.on{border-color:var(--accent);background:var(--accent-dim);box-shadow:var(--glow)}
+input[type=text],textarea{
+  width:100%;padding:11px 13px;background:var(--bg2);border:1px solid var(--panel-line);border-radius:10px;
+  color:var(--text);font-family:inherit;font-size:14px;resize:vertical;
+}
+input[type=text]::placeholder,textarea::placeholder{color:var(--text-faint)}
+.roster-box{display:flex;flex-direction:column;gap:8px;background:var(--bg2);border:1px solid var(--panel-line);border-radius:14px;padding:14px}
+.roster-pick{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.picked-name{font-family:"Cairo",sans-serif;font-weight:900;font-size:20px;color:var(--amber)}
+.small-btn{
+  background:var(--panel);border:1px solid var(--panel-line);color:var(--text);
+  padding:8px 14px;border-radius:10px;font-size:13px;font-weight:700;transition:.15s;
+}
+.small-btn:hover{border-color:var(--accent);color:var(--accent)}
+.small-btn.good{border-color:var(--good);color:var(--good)}
+.small-btn.good:hover{background:rgba(61,220,132,.12)}
+.small-btn.bad{border-color:var(--bad);color:var(--bad)}
+.small-btn.bad:hover{background:rgba(255,84,112,.12)}
+.check-row{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-dim)}
+.presence-row{display:flex;flex-direction:column;gap:8px;background:var(--panel);border:1px solid var(--panel-line);border-radius:10px;padding:10px 12px}
+.presence-row.confirmed{flex-direction:row;align-items:center;gap:6px;border-color:var(--good);color:var(--good);font-weight:700;font-size:14px}
+.presence-q{font-size:13.5px;color:var(--text-dim)}
+.presence-btns{display:flex;gap:8px;flex-wrap:wrap}
+.section-hint{font-size:12.5px;color:var(--text-dim);line-height:1.6;margin-top:2px}
+.group-grid{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.group-chip{font-family:"Cairo",sans-serif;font-weight:700;font-size:12.5px;background:var(--bg2);border:1px solid var(--panel-line);border-radius:10px;padding:7px 11px;color:var(--text-dim)}
+.group-chip .cnt{color:var(--text-faint);font-weight:500}
+.group-chip.on{border-color:var(--accent);background:var(--accent-dim);color:var(--accent);box-shadow:var(--glow)}
+.group-members{font-size:12.5px;color:var(--text-dim);text-align:center;line-height:1.7}
+
+/* ---------- seating / group-assignment screen ---------- */
+.seat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px;margin-top:10px}
+.seat-card{background:var(--bg2);border:1px solid var(--panel-line);border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:16px}
+.seat-card .seat-title{font-family:"Cairo",sans-serif;font-weight:800;font-size:22px;color:var(--accent);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.seat-card .seat-count{font-size:15.5px;color:var(--text-dim);background:var(--panel);border:1px solid var(--panel-line);border-radius:999px;padding:5px 15px;flex-shrink:0}
+.seat-card .seat-members{font-size:18px;color:var(--text);line-height:2.2;text-align:right}
+.seat-card .seat-members li{list-style:none}
+.seat-card .seat-title .phys-name{color:var(--amber);font-weight:700}
+.print-header{display:none}
+.seat-select{font-size:19px;font-weight:700;padding:15px 18px}
+.wheel-outer{position:relative;width:240px;height:240px;margin:6px auto;flex-shrink:0}
+.wheel-outer.lg{width:280px;height:280px}
+.wheel-pointer{
+  position:absolute;top:-6px;left:50%;transform:translateX(-50%);
+  font-size:24px;line-height:1;color:var(--accent);z-index:2;
+  filter:drop-shadow(0 2px 4px rgba(0,0,0,.6));
+}
+.wheel-svg{width:100%;height:100%;display:block;filter:drop-shadow(0 6px 18px rgba(0,0,0,.35))}
+.wheel-rotor{transform-box:view-box;transform-origin:150px 150px}
+.wheel-svg .wheel-hub-emoji{font-size:20px}
+.wheel-spin-row{display:flex;align-items:center;justify-content:center;gap:10px}
+.wheel-spinning-label{font-family:"Cairo",sans-serif;font-weight:800;font-size:14px;color:var(--amber)}
+.judge-box{display:flex;flex-direction:column;gap:10px;background:var(--bg2);border:1px solid var(--panel-line);border-radius:14px;padding:14px}
+.judge-toggle-row{display:flex;align-items:center;gap:10px}
+.judge-toggle-row label{display:flex;align-items:center;gap:8px;font-family:"Cairo",sans-serif;font-weight:700;font-size:14.5px;cursor:pointer}
+.judge-hint{font-size:12.5px;color:var(--text-dim);line-height:1.6}
+.judge-info{background:var(--bg2);border:1px dashed var(--panel-line);border-radius:10px;padding:10px 12px;font-size:13.5px;color:var(--text-dim);text-align:center;margin-top:10px}
+.judge-info b{color:var(--text)}
+.eval-block{background:var(--panel);border:1px solid var(--panel-line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:14px;margin-top:12px;width:100%}
+.teacher-eval-label{display:flex;align-items:center;justify-content:center;gap:6px;font-family:"Cairo",sans-serif;font-weight:800;font-size:13px;color:var(--amber);background:rgba(255,176,32,.08);border:1px solid rgba(255,176,32,.35);border-radius:10px;padding:9px 12px;margin-top:14px;text-align:center}
+.eval-row{display:flex;flex-direction:column;gap:8px;align-items:center;text-align:center}
+.eval-row .eval-q{font-size:14.5px;font-weight:700;font-family:"Cairo",sans-serif}
+.eval-row .eval-q b{color:var(--amber)}
+.eval-btns{display:flex;gap:8px;width:100%}
+.eval-btn{flex:1;font-family:"Cairo",sans-serif;font-weight:700;font-size:13.5px;padding:10px 8px;border-radius:10px;background:var(--bg2);border:1.5px solid var(--panel-line);color:var(--text);transition:.15s}
+.eval-btn.sel-good{background:linear-gradient(135deg,var(--good),#1fae63);color:#04210f;border-color:var(--good)}
+.eval-btn.sel-bad{background:linear-gradient(135deg,var(--bad),#c22a49);color:#fff;border-color:var(--bad)}
+.judge-result-card{margin-top:16px;padding:14px 18px;border-radius:14px;background:var(--panel);border:1.5px solid var(--panel-line);display:flex;flex-direction:column;gap:3px;align-items:center;width:100%;max-width:340px}
+.judge-result-card.good{border-color:var(--good)}
+.judge-result-card.bad{border-color:var(--bad)}
+.judge-result-card .jr-tag{font-size:12px;color:var(--text-dim)}
+.judge-result-card .jr-title{font-family:"Cairo",sans-serif;font-weight:800;font-size:15.5px}
+.judge-result-card .jr-title.good{color:var(--good)}
+.judge-result-card .jr-title.bad{color:var(--bad)}
+.judge-result-card .jr-pts{font-size:12.5px;color:var(--text-dim)}
+.pool-count{font-size:13px;color:var(--text-dim);text-align:center}
+.pool-count b{color:var(--accent);font-family:"Cairo",sans-serif}
+.pool-count .src-breakdown{margin-top:5px;font-size:12.5px;line-height:1.6}
+.pool-count .exam-num{color:var(--amber);font-family:"Cairo",sans-serif;font-weight:800}
+
+/* ---------- question screen ---------- */
+.q-meta{display:flex;gap:8px;flex-wrap:wrap}
+.badge{
+  font-size:12px;padding:5px 12px;border-radius:999px;background:var(--bg2);border:1px solid var(--panel-line);
+  color:var(--text-dim);white-space:nowrap;
+}
+.badge.marks{color:var(--amber);border-color:rgba(255,176,32,.35)}
+.participant-row{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  background:var(--bg2);border:1px solid var(--panel-line);border-radius:14px;padding:14px 18px;
+}
+.participant-name{font-family:"Cairo",sans-serif;font-weight:900;font-size:22px}
+.participant-tag{color:var(--text-dim);font-size:12px}
+
+.timer-wrap{display:flex;align-items:center;justify-content:center;gap:22px;flex-wrap:wrap}
+.timer-ring{position:relative;width:118px;height:118px;flex-shrink:0}
+.timer-ring svg{transform:rotate(-90deg);width:100%;height:100%}
+.timer-ring circle{fill:none;stroke-width:9}
+.timer-ring .bgc{stroke:var(--panel-line)}
+.timer-ring .fgc{stroke:var(--accent);stroke-linecap:round;transition:stroke-dashoffset 1s linear, stroke .3s}
+.timer-num{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-family:"Cairo",sans-serif;font-weight:900;font-size:28px;font-variant-numeric:tabular-nums;
+}
+.timer-ctrls{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch}
+.timer-ctrls .big-btn{margin-top:0;font-size:13px;font-weight:700;padding:8px 14px;border-radius:10px;box-shadow:none}
+.timer-ctrls .big-btn:hover{transform:none}
+
+.q-body{
+  background:var(--bg2);border:1px solid var(--panel-line);border-radius:16px;padding:28px;
+  font-size:27px;line-height:2;
+  max-width:min(1300px,92vw);margin-inline:auto;width:100%;
+}
+.q-body p{margin:0 0 10px}
+.q-body img{max-width:100%;border-radius:10px;margin:16px 0;background:#fff;padding:10px}
+.q-table{overflow-x:auto;max-width:100%;margin:12px 0}
+.q-table table{border-collapse:collapse;font-size:.85em;font-variant-numeric:tabular-nums}
+.q-table th,.q-table td{border:1px solid var(--panel-line);padding:6px 14px;text-align:center;white-space:nowrap}
+.q-table th{background:var(--bg);color:var(--accent);font-weight:700}
+.q-part{margin:12px 0;padding-right:14px;border-right:3px solid var(--accent-dim)}
+.q-part .lab{color:var(--amber);font-weight:700;font-family:"Cairo",sans-serif}
+
+.ans-body{
+  background:linear-gradient(180deg, rgba(61,220,132,.08), rgba(61,220,132,.03));
+  border:1px solid rgba(61,220,132,.3);border-radius:16px;padding:28px;font-size:19px;line-height:1.9;
+  max-height:44vh;overflow-y:auto;
+  max-width:min(1300px,92vw);margin-inline:auto;width:100%;
+}
+.ans-title{color:var(--good);font-family:"Cairo",sans-serif;font-weight:800;font-size:13px;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.ans-body img{max-width:100%;border-radius:10px;margin:14px 0;background:#fff;padding:10px}
+.ans-part{margin:10px 0}
+.ans-part .lab{color:var(--good);font-weight:700;font-family:"Cairo",sans-serif}
+
+.btn-row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+
+/* ---------- timeup / verdict ---------- */
+.center-msg{text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;padding:10px}
+.center-msg .big-emoji{font-size:54px}
+.center-msg h2{font-size:26px}
+
+/* ---------- result screen ---------- */
+.result-wrap{align-items:center;text-align:center;padding:6px}
+.result-emoji{font-size:64px;animation:pop .5s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes pop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+.result-title{
+  font-family:"Cairo",sans-serif;font-weight:900;font-size:15px;color:var(--text-dim);letter-spacing:.5px;margin-top:6px;
+}
+.result-nickname{
+  font-family:"Cairo",sans-serif;font-weight:900;font-size:clamp(26px,5.5vw,38px);margin:6px 0 4px;
+}
+.result-nickname.good{color:var(--good);text-shadow:0 0 30px rgba(61,220,132,.4)}
+.result-nickname.bad{color:var(--bad);text-shadow:0 0 30px rgba(255,84,112,.3)}
+.result-points{font-family:"Cairo",sans-serif;font-weight:800;font-size:18px;color:var(--amber);margin-top:4px}
+.result-note{color:var(--text-dim);font-size:14px;margin-top:6px;max-width:420px}
+.tamkeen-badge{margin-top:14px;font-family:"Cairo",sans-serif;font-weight:700;font-size:17px;color:var(--text);background:var(--bg2);border:1px solid var(--panel-line);border-radius:999px;padding:9px 20px}
+.tamkeen-badge b{color:var(--accent)}
+.tamkeen-badge span{color:var(--text-dim);font-weight:500}
+.tamkeen-badge.up{border-color:var(--amber);box-shadow:0 0 24px rgba(255,176,32,.25)}
+.tamkeen-legend{text-align:center;font-size:13px;color:var(--text-dim);line-height:1.9}
+
+canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
+
+/* ---------- scoreboard ---------- */
+.board-table{width:100%;border-collapse:collapse;font-size:14px}
+.board-table th{
+  text-align:right;color:var(--text-dim);font-family:"Cairo",sans-serif;font-size:12px;
+  padding:8px 10px;border-bottom:1px solid var(--panel-line);
+}
+.board-table td{padding:10px;border-bottom:1px solid rgba(255,255,255,.04)}
+.board-table tr:first-child td{font-weight:800;color:var(--amber)}
+.rank{color:var(--text-faint);font-family:"Cairo",sans-serif}
+.empty-note{text-align:center;color:var(--text-faint);padding:30px 10px;font-size:14px}
+
+/* mute toggle state */
+.iconbtn.muted{color:var(--bad);border-color:var(--bad);background:rgba(255,84,112,.14);opacity:.6}
+
+/* ---------- print (group seating lists only — "🖨 طباعة قوائم المجموعات") ---------- */
+@media print{
+  body{background:#fff!important;padding:0}
+  .topbar,.no-print,footer.credit,canvas#confetti{display:none!important}
+  .stage{background:#fff;border:none;box-shadow:none;padding:0}
+  .stage::before{display:none}
+  .print-header{display:block;font-family:"Cairo",sans-serif;font-weight:800;font-size:20px;color:#000;text-align:center;margin-bottom:16px}
+  .seat-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .seat-card{background:#fff;border:1.5px solid #000;border-radius:10px;break-inside:avoid;page-break-inside:avoid}
+  .seat-card .seat-title{color:#000}
+  .seat-card .seat-title .phys-name{color:#000}
+  .seat-card .seat-count{background:#fff;border-color:#000;color:#000}
+  .seat-card .seat-members{color:#000}
+}
+</style>
+
+<canvas id="confetti"></canvas>
+
+<div class="shell">
+  <div class="topbar">
+    <div class="brand"><span class="bolt">⚡</span> تمكين: نتنافس لنتمكّن</div>
+    <div class="topbtns">
+      <button class="iconbtn" id="musicBtn" title="صوت الخلفية والموسيقى">🎵</button>
+      <button class="iconbtn" id="sfxBtn" title="نغمات الضغط على الأزرار">🔔</button>
+      <button class="iconbtn" id="boardBtn" title="مؤشر التمكين">🏆</button>
+      <button class="iconbtn" id="homeBtn" title="الرئيسية">🏠</button>
+    </div>
+  </div>
+
+  <div class="stage" id="stage"></div>
+
+  <footer class="credit">
+    <div>© جميع الحقوق محفوظة للمهندس هشام فاضل السعيدي — «تمكين: نتنافس لنتمكّن» — أداة تفاعلية لأسئلة الاختبارات الرسمية <span class="credit-version">— الإصدار ٢٠٢٦.١٢.١٥</span></div>
+  </footer>
+</div>
+
+<audio id="bgMusic" src="question-music.mp3" loop preload="auto"></audio>
+<audio id="wheelSfx" src="wheel-spin.mp3" preload="auto"></audio>
+<audio id="ambientMusic" src="ambient-bgm.mp3" loop preload="auto"></audio>
+<audio id="optionClickSfx" src="option-click.mp3" preload="auto"></audio>
+<audio id="backSfx" src="back-tone.mp3" preload="auto"></audio>
+
+<script src="data.js"></script>
+<script src="roster.js"></script>
+<script>
+/* ================= state ================= */
+const S = {
+  screen:'title',
+  scopeType:'all',      // 'all' | 'units' | 'unit' | 'lesson'
+  scopeUnit:null,
+  scopeUnits:[],        // names of the units chosen when scopeType==='units' (any combination, kept in book order)
+  scopeLesson:null,
+  questionSources:{exam:true, studentBook:false, activityBook:false}, // multi-select: which sources are included
+  sectionId:null,        // selected شعبة id from ROSTER_DATA, or null = manual/custom lists
+  seatSectionId:null,    // شعبة selected on the "seating / group assignment" screen (independent of sectionId)
+  mode:'random',         // 'random' | 'student'
+  teamName:'',
+  roster:[],
+  pickedStudent:null,
+  pickedConfirmed:false,  // true once teacher confirms the picked student is present
+  pickedGroup:null,       // fixed group label picked for the current round (group mode + شعبة selected)
+  judgeMode:false,        // "المحكم الصغير" — a student judges the answer before it's revealed
+  judgeName:'',           // manual fallback name, used only when no شعبة is selected
+  pickedJudge:null,       // randomly-picked little-judge name for the current round (شعبة mode)
+  wheelSpinning:false,    // true while the group/student spinning-wheel picker animation is running
+  judgeVerdict:null,      // true/false — the little judge's own call for the current question
+  judgeTimedOut:false,    // true if the little judge's own decision timer ran out before they answered
+  judgeTimeLeft:0,
+  judgeTotalTime:0,
+  judgeTimerId:null,
+  currentItem:null,
+  currentLessonMeta:null,
+  timeLeft:0,
+  totalTime:0,
+  timerId:null,
+  paused:false,
+  usedIds:new Set(),
+  mutedMusic:false,  // background/ambient + question-round music tracks
+  mutedSfx:false,    // short press sounds: option click, back, beeps, wheel spin + ticks
+};
+
+const $ = sel => document.querySelector(sel);
+const stage = $('#stage');
+
+/* ================= storage helpers ================= */
+function loadLS(key, fallback){
+  try{ const v = localStorage.getItem(key); return v?JSON.parse(v):fallback; }catch(e){ return fallback; }
+}
+function saveLS(key, val){
+  try{ localStorage.setItem(key, JSON.stringify(val)); }catch(e){}
+}
+
+let scoreboard = loadLS('pcomp_scoreboard_v2', {});  // { sectionKey: { participant: {points,correct,wrong,lastTitle} } }
+// rosterRemaining is ONE shared "hasn't had a turn yet" pool per شعبة, used for BOTH picking the
+// answering student AND picking the little judge — so a student picked as judge is removed from the
+// same pool the student-picker draws from (and vice versa), and nobody repeats in either role until
+// everyone in the شعبة has had a turn. This maximizes how many different students get called on.
+let rosterRemaining = null; // array or null — reloaded per شعبة by loadSectionRotationState()
+let groupRemaining = null;  // array or null — reloaded per شعبة by loadSectionRotationState()
+
+function sectionKey(){ return S.sectionId || '_manual'; }
+function currentSection(){ return S.sectionId ? (ROSTER_DATA.sections.find(s=>s.id===S.sectionId)||null) : null; }
+
+/* ================= seating / group-assignment (random but fixed for the whole term) ================= */
+// each شعبة's group MEMBERSHIP can be randomized once and then locked in via the "توزيع الطلبة على
+// المجموعات" screen, so points collected per group stay meaningful all term and students settle into a
+// consistent group. The group LABELS ("المجموعة 1"...) and their count never change — only which students
+// sit in each one — so everything else in the app (score keying, the group wheel, no-repeat rotation,
+// all of which key off the group label, not its members) keeps working untouched.
+function shuffleArray(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+function loadGroupOverrides(){
+  ROSTER_DATA.sections.forEach(sec=>{
+    const saved = loadLS('pcomp_group_assign_'+sec.id, null);
+    if(saved && Array.isArray(saved) && saved.length===sec.groups.length){
+      sec.groups.forEach((g,i)=>{ if(Array.isArray(saved[i])) g.members = saved[i].slice(); });
+    }
+  });
+}
+
+// each شعبة's groups also carry a fun, fixed physicist name alongside their plain number (e.g.
+// "المجموعة 3 — كولوم"), assigned once and persisted just like group membership. The plain numbered
+// label ("المجموعة 3") stays the real identity used for scoreboard keys and the no-repeat rotation —
+// the physicist name is a DISPLAY-ONLY extra, never used as a storage key, so adding/reshuffling it can
+// never orphan or reset any previously-collected points.
+const PHYSICIST_NAMES = [
+  "نيوتن","أينشتاين","غاليليو","فاراداي","أمبير","أوم","كولوم","باسكال","جول","واط",
+  "هوك","كلفن","ماكسويل","بوهر","رذرفورد","بيكريل","كوري","كيرشوف","تسلا","هايزنبرغ"
+];
+// FIXED names: when roster.js gives every group of a شعبة its own physName (set 2026-10-20 at the
+// teacher's request: المجموعة 1 نيوتن، 2 كولوم، 3 أمبير، 4 أوم، 5 فاراداي، 6 جول، 7 واط، 8 باسكال), those
+// names win on every device — any older random names saved in a browser are replaced, and a
+// "توزيع عشوائي جديد" reshuffles only the members, never the names. Captured here before anything
+// can overwrite g.physName.
+const FIXED_GROUP_NAMES = {};
+ROSTER_DATA.sections.forEach(sec=>{
+  if(sec.groups.length && sec.groups.every(g=>typeof g.physName==='string' && g.physName)){
+    FIXED_GROUP_NAMES[sec.id] = sec.groups.map(g=>g.physName);
+  }
+});
+function assignGroupNames(sec){
+  const fixed = FIXED_GROUP_NAMES[sec.id];
+  const names = fixed ? fixed.slice() : shuffleArray(PHYSICIST_NAMES).slice(0, sec.groups.length);
+  sec.groups.forEach((g,i)=>{ g.physName = names[i]; });
+  saveLS('pcomp_group_names_'+sec.id, names);
+}
+function loadGroupNameOverrides(){
+  ROSTER_DATA.sections.forEach(sec=>{
+    if(FIXED_GROUP_NAMES[sec.id]){ assignGroupNames(sec); return; } // fixed names always win
+    const saved = loadLS('pcomp_group_names_'+sec.id, null);
+    if(saved && Array.isArray(saved) && saved.length===sec.groups.length){
+      sec.groups.forEach((g,i)=>{ g.physName = saved[i]; });
+    } else {
+      assignGroupNames(sec); // first run, or the group count changed — assign + persist fresh names
+    }
+  });
+}
+// builds the display text for a group label ("المجموعة 3 — كولوم"); NEVER use this for a scoreboard
+// or rotation key — only the plain g.label is the real identity.
+function groupDisplayLabel(sec, label){
+  if(!sec) return label;
+  const g = sec.groups.find(g=>g.label===label);
+  return (g && g.physName) ? (label + ' — ' + g.physName) : label;
+}
+function reshuffleSectionGroups(sec){
+  const n = sec.groups.length;
+  const shuffled = shuffleArray(sec.students);
+  const base = Math.floor(shuffled.length/n);
+  const rem = shuffled.length%n;
+  let idx = 0;
+  const assignment = [];
+  for(let i=0;i<n;i++){
+    const sz = base + (i<rem?1:0);
+    assignment.push(shuffled.slice(idx, idx+sz));
+    idx += sz;
+  }
+  sec.groups.forEach((g,i)=>{ g.members = assignment[i]; });
+  saveLS('pcomp_group_assign_'+sec.id, assignment);
+  assignGroupNames(sec); // fixed names (roster.js) are kept as-is; only sections without fixed names get fresh random names
+}
+
+// one-time migration: group labels used to be "الطاولة N" and were renamed to "المجموعة N".
+// Those labels are used as literal localStorage KEYS for the semester-long scoreboard and the
+// no-repeat rotation pool, so a bare rename in roster.js would silently orphan/reset any points
+// already collected under the old naming. This carries that old data forward to the new labels.
+function renameLegacyTableLabel(name){
+  const m = /^الطاولة\s+(\d+)$/.exec(name || '');
+  return m ? ('المجموعة ' + m[1]) : name;
+}
+function migrateLegacyTableLabels(){
+  let changed = false;
+  Object.keys(scoreboard).forEach(secKey=>{
+    const bucket = scoreboard[secKey];
+    if(!bucket) return;
+    Object.keys(bucket).forEach(participant=>{
+      const renamed = renameLegacyTableLabel(participant);
+      if(renamed !== participant){
+        const old = bucket[participant];
+        if(bucket[renamed]){
+          bucket[renamed] = {
+            points: (bucket[renamed].points||0) + (old.points||0),
+            correct: (bucket[renamed].correct||0) + (old.correct||0),
+            wrong: (bucket[renamed].wrong||0) + (old.wrong||0),
+            lastTitle: bucket[renamed].lastTitle || old.lastTitle || ''
+          };
+        } else {
+          bucket[renamed] = old;
+        }
+        delete bucket[participant];
+        changed = true;
+      }
+    });
+  });
+  if(changed) saveLS('pcomp_scoreboard_v2', scoreboard);
+
+  ROSTER_DATA.sections.forEach(sec=>{
+    const key = 'pcomp_group_remaining_'+sec.id;
+    const remaining = loadLS(key, null);
+    if(Array.isArray(remaining)){
+      const renamed = remaining.map(renameLegacyTableLabel);
+      if(renamed.some((v,i)=>v!==remaining[i])) saveLS(key, renamed);
+    }
+  });
+}
+
+/* ================= roster updates (students moved between شعب / left / joined) ================= */
+// roster.js is the source of truth for who is in each شعبة. When it is updated, this brings the
+// teacher's locally-saved data in line with it, without touching anything else:
+//  • a locked-in group assignment (saved by "توزيع عشوائي جديد") drops students who are no longer in
+//    the شعبة and places newcomers in the smallest groups — every other student keeps his group;
+//    then sizes are evened out so no group is ever 2+ students bigger than another;
+//  • each change set in ROSTER_DATA.changes runs exactly once (flag in localStorage): a moved
+//    student's personal points follow him to his new شعبة, he joins that شعبة's "hasn't had a turn
+//    yet" pool, and he (or a student who left) is taken out of the old شعبة's pool.
+// The deterministic order here (first smallest group / first largest group, last member moves)
+// matches how roster.js itself was regenerated, so with no saved assignment this changes nothing.
+function balanceGroups(groups){
+  for(;;){
+    const sizes = groups.map(g=>g.members.length);
+    const mx = Math.max(...sizes), mn = Math.min(...sizes);
+    if(mx-mn<=1) return;
+    const big = groups[sizes.indexOf(mx)], small = groups[sizes.indexOf(mn)];
+    small.members.push(big.members.pop());
+  }
+}
+function reconcileGroupsWithRoster(){
+  ROSTER_DATA.sections.forEach(sec=>{
+    if(!sec.groups || !sec.groups.length) return;
+    const inSec = new Set(sec.students);
+    const before = JSON.stringify(sec.groups.map(g=>g.members));
+    const placed = new Set();
+    sec.groups.forEach(g=>{
+      g.members = g.members.filter(m=>{
+        if(!inSec.has(m) || placed.has(m)) return false;
+        placed.add(m); return true;
+      });
+    });
+    sec.students.forEach(n=>{
+      if(placed.has(n)) return;
+      let small = sec.groups[0];
+      sec.groups.forEach(g=>{ if(g.members.length < small.members.length) small = g; });
+      small.members.push(n); placed.add(n);
+    });
+    balanceGroups(sec.groups);
+    const after = JSON.stringify(sec.groups.map(g=>g.members));
+    if(after!==before && loadLS('pcomp_group_assign_'+sec.id, null)){
+      saveLS('pcomp_group_assign_'+sec.id, sec.groups.map(g=>g.members.slice()));
+    }
+  });
+}
+function applyRosterChanges(){
+  (ROSTER_DATA.changes||[]).forEach(ch=>{
+    const flag = 'pcomp_roster_change_'+ch.id;
+    if(loadLS(flag, false)) return;
+    let sbChanged = false;
+    const dropFromPool = (secId, name)=>{
+      const key = 'pcomp_roster_remaining_'+secId;
+      const rem = loadLS(key, null);
+      if(Array.isArray(rem) && rem.includes(name)) saveLS(key, rem.filter(n=>n!==name));
+    };
+    (ch.moved||[]).forEach(mv=>{
+      const fromBucket = scoreboard[mv.from];
+      if(fromBucket && fromBucket[mv.name]){
+        const rec = fromBucket[mv.name];
+        if(!scoreboard[mv.to]) scoreboard[mv.to] = {};
+        const dst = scoreboard[mv.to][mv.name];
+        scoreboard[mv.to][mv.name] = dst ? {
+          points: (dst.points||0) + (rec.points||0),
+          correct: (dst.correct||0) + (rec.correct||0),
+          wrong: (dst.wrong||0) + (rec.wrong||0),
+          lastTitle: dst.lastTitle || rec.lastTitle || ''
+        } : rec;
+        delete fromBucket[mv.name];
+        sbChanged = true;
+      }
+      dropFromPool(mv.from, mv.name);
+      const toKey = 'pcomp_roster_remaining_'+mv.to;
+      const toRem = loadLS(toKey, null);
+      // an empty/missing pool already means "everyone gets a turn" on the next pick, so only an
+      // in-progress pool needs the newcomer added
+      if(Array.isArray(toRem) && toRem.length && !toRem.includes(mv.name)){ toRem.push(mv.name); saveLS(toKey, toRem); }
+    });
+    (ch.removed||[]).forEach(rm=>dropFromPool(rm.from, rm.name));
+    if(sbChanged) saveLS('pcomp_scoreboard_v2', scoreboard);
+    saveLS(flag, true);
+  });
+}
+
+function loadSectionRotationState(){
+  const k = sectionKey();
+  rosterRemaining = loadLS('pcomp_roster_remaining_'+k, null);
+  groupRemaining = loadLS('pcomp_group_remaining_'+k, null);
+}
+function scoreRecord(participant){
+  const k = sectionKey();
+  if(!scoreboard[k]) scoreboard[k] = {};
+  if(!scoreboard[k][participant]) scoreboard[k][participant] = {points:0, correct:0, wrong:0, lastTitle:''};
+  return scoreboard[k][participant];
+}
+
+/* ================= titles ================= */
+const GOOD_TITLES = [
+  "نيوتن الصغير 🍎","عالم الذرة ⚛️","أينشتاين الصف 🧠","ساحر الكهرباء ⚡",
+  "بطل الجاذبية 🌍","عبقري الطاقة 🔋","قائد الجسيمات 🚀","أسطورة عزم القوة 💪",
+  "ملك المقاومات 🔌","حكيم الإشعاع ☢️","مايسترو القوى الأربع 🎻","صائد الفوتونات 💡",
+  "مهندس الاتزان ⚖️","بطل قانون هوك 🌀","خبير الضغط والموائع 🌊"
+];
+const BAD_TITLES = [
+  "الجسم الساكن 🪨","تفاحة نيوتن (لسه ما وقعت) 🍏","إلكترون تائه 🔍",
+  "مقاومة عالية جدًا 🔧","طاقة كامنة لم تتحرك بعد 💤","سرعة ابتدائية = صفر 🐢",
+  "دائرة مفتوحة 🔌","عزم القوة = صفر هذه المرة 🌀","في طور التبريد ❄️","يحتاج شحنة إضافية 🔋"
+];
+const JUDGE_GOOD_TITLES = [
+  "العين الذرية 👁️⚛️","كاشف جايجر الدقيق ☢️","الحكم الليزري 🔬","ميزان دقيق التوازن ⚖️",
+  "رادار الإجابات 📡","محلل الطيف الصغير 🌈","حكم بسرعة الضوء 💫","العدسة المكبّرة النابهة 🔎"
+];
+const JUDGE_BAD_TITLES = [
+  "حكم يحتاج معايرة ⚖️","قراءة غير دقيقة على المقياس 📏","تشويش في الإشارة 📡",
+  "زاوية رؤية غير واضحة 🔭","يحتاج إعادة ضبط 🔧","حَدْس بلا بيانات كافية 🎯"
+];
+
+/* ================= مستويات «تمكين» ================= */
+// The per-answer fun title above stays as «لقب اليوم». On top of it, every participant (student, group or
+// little judge) has a level that grows with their running total in the current شعبة, and «سفير تمكين» goes to
+// whoever currently holds the top total (ties share it). Change the thresholds here if needed.
+const TAMKEEN_LEVELS = [
+  {min:60, name:'متمكّن متميّز', icon:'🌟', rank:2},
+  {min:20, name:'متمكّن', icon:'⭐', rank:1},
+  {min:0,  name:'في الطريق إلى التمكين', icon:'🌱', rank:0}
+];
+const TAMKEEN_AMBASSADOR = {name:'سفير تمكين', icon:'👑', rank:3};
+function tamkeenLevel(points){ return TAMKEEN_LEVELS.find(l=>(points||0)>=l.min); }
+function tamkeenBadge(bucket, participant){
+  const rec = bucket && bucket[participant];
+  const pts = rec ? rec.points : 0;
+  if(pts>0 && Object.values(bucket).every(r=>r.points<=pts)) return TAMKEEN_AMBASSADOR;
+  return tamkeenLevel(pts);
+}
+function tamkeenLegendHtml(){
+  return [...TAMKEEN_LEVELS].reverse().map(l=>`${l.icon} ${l.name} (${l.min? l.min+' نقطة فأكثر' : 'البداية'})`).join(' · ')
+    + ` · ${TAMKEEN_AMBASSADOR.icon} ${TAMKEEN_AMBASSADOR.name} (صاحب أعلى رصيد)`;
+}
+
+/* ================= data helpers ================= */
+const JUDGE_DECISION_TIME = 15; // seconds allowed for المحكم الصغير to give a verdict before the model answer
+function itemFullMarks(it){
+  if(it.parts && it.parts.length) return it.parts.reduce((s,p)=>s+(p.marks||0),0) || it.marks || 1;
+  return it.marks || 1;
+}
+function timeForMarks(m){
+  if(m<=1) return 90;
+  if(m===2) return 120;
+  if(m===3) return 180;
+  if(m===4) return 240;
+  return 300;
+}
+function lessonMetaByIdx(i){ return COMPETE_DATA.LESSON_META.find(l=>l.i===i); }
+
+function buildScopeIdxs(){
+  if(S.scopeType==='all'){
+    return COMPETE_DATA.LESSON_META.map(l=>l.i);
+  } else if(S.scopeType==='units'){
+    const out = [];
+    COMPETE_DATA.UNITS.forEach(u=>{ if(S.scopeUnits.includes(u.name)) out.push(...u.lessons); });
+    return out;
+  } else if(S.scopeType==='unit'){
+    const u = COMPETE_DATA.UNITS.find(u=>u.name===S.scopeUnit);
+    return u? u.lessons : [];
+  } else if(S.scopeType==='lesson'){
+    return S.scopeLesson!=null ? [S.scopeLesson] : [];
+  }
+  return [];
+}
+// human-readable description of the units chosen in "عدة وحدات": a consecutive run of 3+ reads as
+// "من الوحدة X إلى الوحدة Y"; anything else is listed ("الوحدتان الثانية والثالثة", "الوحدات الأولى والثالثة والخامسة").
+function unitsSelectionLabel(){
+  const names = COMPETE_DATA.UNITS.map(u=>u.name);
+  const pos = names.map((n,i)=>S.scopeUnits.includes(n)?i:-1).filter(i=>i>=0);
+  if(!pos.length) return '';
+  if(pos.length===1) return 'الوحدة ' + names[pos[0]];
+  const consecutive = pos.every((p,k)=>k===0 || p===pos[k-1]+1);
+  if(consecutive && pos.length>=3) return 'من الوحدة ' + names[pos[0]] + ' إلى الوحدة ' + names[pos[pos.length-1]];
+  const list = pos.map(i=>names[i]);
+  return (list.length===2 ? 'الوحدتان ' : 'الوحدات ') + list.slice(0,-1).join(' و') + ' و' + list[list.length-1];
+}
+function setScopeUnits(arr){
+  const names = COMPETE_DATA.UNITS.map(u=>u.name);
+  S.scopeUnits = names.filter(n=>arr.includes(n)); // keep book order, drop anything unknown
+}
+// counts items within the given lesson indexes, optionally restricted to one question source
+// ('exam' | 'studentBook' | 'activityBook'); pass 'all' or omit to count every source.
+function countBySource(idxs, source){
+  let n = 0;
+  idxs.forEach(i=>{
+    (COMPETE_DATA.EXAM_BY_LESSON[i]||[]).forEach(it=>{
+      const k = it.kind || 'exam';
+      if(!source || source==='all' || k===source) n++;
+    });
+  });
+  return n;
+}
+// counts items within the given lesson indexes whose kind is currently checked in S.questionSources
+// (the teacher's مصدر الأسئلة multi-select — any combination of exam/studentBook/activityBook).
+function countSelectedSources(idxs){
+  let n = 0;
+  idxs.forEach(i=>{
+    (COMPETE_DATA.EXAM_BY_LESSON[i]||[]).forEach(it=>{
+      const k = it.kind || 'exam';
+      if(S.questionSources[k]) n++;
+    });
+  });
+  return n;
+}
+function buildPool(){
+  const idxs = buildScopeIdxs();
+  let pool = [];
+  idxs.forEach(i=>{
+    const items = COMPETE_DATA.EXAM_BY_LESSON[i]||[];
+    items.forEach((it,k)=>{
+      const kind = it.kind || 'exam';
+      if(!S.questionSources[kind]) return;
+      pool.push({ id:i+'-'+k, item:it, lessonIdx:i });
+    });
+  });
+  return pool;
+}
+
+function pickFromPool(pool){
+  let candidates = pool.filter(p=>!S.usedIds.has(p.id));
+  if(!candidates.length){ S.usedIds.clear(); candidates = pool; }
+  const pick = candidates[Math.floor(Math.random()*candidates.length)];
+  if(pick) S.usedIds.add(pick.id);
+  return pick;
+}
+
+/* ================= sound (WebAudio, no assets) ================= */
+let actx = null;
+function beep(freq, dur, vol){
+  if(S.mutedSfx) return;
+  try{
+    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    const o = actx.createOscillator(); const g = actx.createGain();
+    o.type='sine'; o.frequency.value=freq;
+    g.gain.value = vol||0.05;
+    o.connect(g); g.connect(actx.destination);
+    o.start(); o.stop(actx.currentTime+dur);
+  }catch(e){}
+}
+// short percussive "tick" — the peg-wheel click heard as the spinning wheel passes each tick mark
+// (see WHEEL_TICK_COUNT below); a fast exponential decay gives it a dry mechanical "clack" character
+// distinct from the longer sine beeps used elsewhere for UI feedback.
+function playTick(){
+  if(S.mutedSfx) return;
+  try{
+    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    const o = actx.createOscillator(); const g = actx.createGain();
+    o.type='square'; o.frequency.value=1500;
+    g.gain.setValueAtTime(0.10, actx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime+0.032);
+    o.connect(g); g.connect(actx.destination);
+    o.start(); o.stop(actx.currentTime+0.035);
+  }catch(e){}
+}
+
+/* ================= background question music ================= */
+const bgMusicEl = document.getElementById('bgMusic');
+if(bgMusicEl) bgMusicEl.volume = 0.35; // background level — shouldn't drown out the class
+function playBgMusic(){
+  if(S.mutedMusic || !bgMusicEl) return;
+  bgMusicEl.play().catch(()=>{}); // ignore autoplay-block errors; it'll play on the next user gesture
+}
+function pauseBgMusic(){
+  if(bgMusicEl) bgMusicEl.pause();
+}
+
+/* ================= ambient background music (plays outside question rounds) ================= */
+const ambientMusicEl = document.getElementById('ambientMusic');
+if(ambientMusicEl) ambientMusicEl.volume = 0.3;
+function playAmbientMusic(){
+  if(S.mutedMusic || !ambientMusicEl) return;
+  ambientMusicEl.play().catch(()=>{}); // ignore autoplay-block errors; unlocked on first user gesture
+}
+function pauseAmbientMusic(){
+  if(ambientMusicEl) ambientMusicEl.pause();
+}
+
+/* ================= short UI-feedback SFX (option click / back) ================= */
+const optionClickSfxEl = document.getElementById('optionClickSfx');
+const backSfxEl = document.getElementById('backSfx');
+function playOptionClickSfx(){
+  if(S.mutedSfx || !optionClickSfxEl) return;
+  optionClickSfxEl.currentTime = 0;
+  optionClickSfxEl.play().catch(()=>{});
+}
+function playBackSfx(){
+  if(S.mutedSfx || !backSfxEl) return;
+  backSfxEl.currentTime = 0;
+  backSfxEl.play().catch(()=>{});
+}
+
+/* ================= wheel-spin sound effect ================= */
+// the source clip (~15s) is shorter than some spins (up to ~30s), so for a long spin it needs to
+// repeat — done manually here (no native `loop` attribute) and gated by a token, specifically so a
+// stray native loop-restart can never race against stopWheelSfx() and start playing again right after
+// a spin has already landed.
+const wheelSfxEl = document.getElementById('wheelSfx');
+const WHEEL_SFX_BASE_VOL = 0.55;
+if(wheelSfxEl) wheelSfxEl.volume = WHEEL_SFX_BASE_VOL;
+let wheelSfxStopTimer = null;
+let wheelSfxFadeTimer = null;
+let wheelSfxToken = 0; // bumped on every play/stop; a handler only acts if its token is still current
+function playWheelSfx(){
+  if(S.mutedSfx || !wheelSfxEl) return;
+  const myToken = ++wheelSfxToken;
+  wheelSfxEl.currentTime = 0;
+  wheelSfxEl.volume = WHEEL_SFX_BASE_VOL;
+  wheelSfxEl.play().catch(()=>{}); // ignore autoplay-block errors
+  wheelSfxEl.onended = ()=>{
+    // manual replay for spins longer than the clip — only while THIS spin (by token) is still active,
+    // so once stopWheelSfx() bumps the token, this can never restart the clip after landing
+    if(myToken===wheelSfxToken && !S.mutedSfx){
+      wheelSfxEl.currentTime = 0;
+      wheelSfxEl.play().catch(()=>{});
+    }
+  };
+}
+function stopWheelSfx(){
+  wheelSfxToken++; // invalidates the onended handler above for good, even if one was already queued
+  clearTimeout(wheelSfxStopTimer); wheelSfxStopTimer = null;
+  clearInterval(wheelSfxFadeTimer); wheelSfxFadeTimer = null;
+  if(wheelSfxEl){ wheelSfxEl.onended = null; wheelSfxEl.pause(); wheelSfxEl.volume = WHEEL_SFX_BASE_VOL; }
+}
+function scheduleWheelSfxCutoff(totalMs){
+  const fadeMs = Math.min(400, Math.max(0, totalMs-50));
+  clearTimeout(wheelSfxStopTimer);
+  wheelSfxStopTimer = setTimeout(()=>{
+    if(!wheelSfxEl || S.mutedSfx){ stopWheelSfx(); return; }
+    const steps = 10;
+    let i = 0;
+    clearInterval(wheelSfxFadeTimer);
+    wheelSfxFadeTimer = setInterval(()=>{
+      i++;
+      wheelSfxEl.volume = Math.max(0, WHEEL_SFX_BASE_VOL * (1 - i/steps));
+      if(i>=steps){ clearInterval(wheelSfxFadeTimer); wheelSfxFadeTimer=null; stopWheelSfx(); }
+    }, fadeMs/steps);
+  }, Math.max(0, totalMs-fadeMs));
+}
+
+/* ================= confetti ================= */
+const cvs = document.getElementById('confetti');
+const cctx = cvs.getContext('2d');
+function resizeCvs(){ cvs.width=innerWidth; cvs.height=innerHeight; }
+resizeCvs(); addEventListener('resize', resizeCvs);
+function burstConfetti(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const colors=['#00e5c7','#ffb020','#3ddc84','#ff5470','#ffffff'];
+  const parts = Array.from({length:110},()=>({
+    x: cvs.width/2 + (Math.random()-0.5)*140,
+    y: cvs.height*0.28,
+    vx: (Math.random()-0.5)*11,
+    vy: Math.random()*-9-3,
+    g: 0.28+Math.random()*0.12,
+    size: 5+Math.random()*6,
+    color: colors[Math.floor(Math.random()*colors.length)],
+    rot: Math.random()*360, vr:(Math.random()-0.5)*14,
+    life:0, maxLife:110+Math.random()*40
+  }));
+  let raf;
+  function frame(){
+    cctx.clearRect(0,0,cvs.width,cvs.height);
+    let alive=false;
+    parts.forEach(p=>{
+      if(p.life>p.maxLife) return;
+      alive=true;
+      p.vy+=p.g; p.x+=p.vx; p.y+=p.vy; p.rot+=p.vr; p.life++;
+      cctx.save();
+      cctx.translate(p.x,p.y); cctx.rotate(p.rot*Math.PI/180);
+      cctx.fillStyle=p.color;
+      cctx.globalAlpha = Math.max(0, 1-p.life/p.maxLife);
+      cctx.fillRect(-p.size/2,-p.size/2,p.size,p.size*0.6);
+      cctx.restore();
+    });
+    if(alive) raf=requestAnimationFrame(frame);
+    else cctx.clearRect(0,0,cvs.width,cvs.height);
+  }
+  frame();
+}
+
+/* ================= rendering helpers for question/answer ================= */
+function escapeHtml(s){
+  return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+function textToHtml(t){
+  return escapeHtml(t).replace(/\n/g,'<br>');
+}
+function renderQuestionHtml(it){
+  let h='';
+  (it.q||[]).forEach(p=>{
+    if(p.t) h += `<p>${textToHtml(p.t)}</p>`;
+    if(p.img && COMPETE_DATA.EXAM_IMAGES[p.img]) h += `<img src="${COMPETE_DATA.EXAM_IMAGES[p.img]}" alt="">`;
+    // data tables that belong to the question (e.g. load/extension results) — 7 exam items carry one
+    if(p.table) h += `<div class="q-table"><table><thead><tr>${p.table.headers.map(c=>`<th>${escapeHtml(c)}</th>`).join('')}</tr></thead><tbody>${p.table.rows.map(r=>`<tr>${r.map(c=>`<td>${escapeHtml(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  });
+  if(it.parts){
+    it.parts.forEach(p=>{
+      h += `<div class="q-part"><span class="lab">${escapeHtml(p.label)}.</span> ${textToHtml(p.t)} <span style="color:var(--text-faint);font-size:12px">[${p.marks}]</span></div>`;
+    });
+  }
+  return h || '<p>—</p>';
+}
+function renderAnswerHtml(it){
+  let h='';
+  if(it.parts){
+    it.parts.forEach(p=>{
+      h += `<div class="ans-part"><span class="lab">${escapeHtml(p.label)}.</span> `;
+      if(p.a) h += textToHtml(p.a);
+      if(p.aImg && COMPETE_DATA.EXAM_IMAGES[p.aImg]) h += `<br><img src="${COMPETE_DATA.EXAM_IMAGES[p.aImg]}" alt="">`;
+      h += `</div>`;
+    });
+  } else {
+    (it.a||[]).forEach(p=>{
+      if(p.t) h += `<p>${textToHtml(p.t)}</p>`;
+      if(p.img && COMPETE_DATA.EXAM_IMAGES[p.img]) h += `<img src="${COMPETE_DATA.EXAM_IMAGES[p.img]}" alt="">`;
+    });
+  }
+  return h || '<p>—</p>';
+}
+
+/* ================= screens ================= */
+function go(screen){ S.screen = screen; render(); }
+
+function render(){
+  stopTimerVisualOnly();
+  if(S.screen==='title') return renderTitle();
+  if(S.screen==='setup') return renderSetup();
+  if(S.screen==='question') return renderQuestion();
+  if(S.screen==='timeup') return renderTimeup();
+  if(S.screen==='judgeVerdict') return renderJudgeVerdict();
+  if(S.screen==='answer') return renderAnswer();
+  if(S.screen==='result') return renderResult();
+  if(S.screen==='board') return renderBoard();
+  if(S.screen==='seating') return renderSeating();
+}
+
+// Instagram QR code for the title screen — a compact, fully self-contained inline SVG path (no
+// external image file, no network request at runtime), generated once from the profile URL with a
+// QR encoder and pasted in here as static data, so the artifact stays a single self-contained page.
+const INSTAGRAM_HANDLE = 'h_fd9_';
+const INSTAGRAM_URL = 'https://instagram.com/h_fd9_';
+const INSTAGRAM_QR_VIEWBOX = 37;
+const INSTAGRAM_QR_PATH = "M4,4h7v1h-7zM13,4h7v1h-7zM21,4h4v1h-4zM26,4h7v1h-7zM4,5h1v1h-1zM10,5h1v1h-1zM13,5h1v1h-1zM15,5h1v1h-1zM17,5h4v1h-4zM22,5h1v1h-1zM24,5h1v1h-1zM26,5h1v1h-1zM32,5h1v1h-1zM4,6h1v1h-1zM6,6h3v1h-3zM10,6h1v1h-1zM12,6h4v1h-4zM17,6h1v1h-1zM19,6h1v1h-1zM22,6h3v1h-3zM26,6h1v1h-1zM28,6h3v1h-3zM32,6h1v1h-1zM4,7h1v1h-1zM6,7h3v1h-3zM10,7h1v1h-1zM12,7h4v1h-4zM18,7h2v1h-2zM23,7h1v1h-1zM26,7h1v1h-1zM28,7h3v1h-3zM32,7h1v1h-1zM4,8h1v1h-1zM6,8h3v1h-3zM10,8h1v1h-1zM12,8h1v1h-1zM14,8h1v1h-1zM16,8h1v1h-1zM19,8h3v1h-3zM23,8h1v1h-1zM26,8h1v1h-1zM28,8h3v1h-3zM32,8h1v1h-1zM4,9h1v1h-1zM10,9h1v1h-1zM12,9h1v1h-1zM16,9h1v1h-1zM21,9h1v1h-1zM24,9h1v1h-1zM26,9h1v1h-1zM32,9h1v1h-1zM4,10h7v1h-7zM12,10h1v1h-1zM14,10h1v1h-1zM16,10h1v1h-1zM18,10h1v1h-1zM20,10h1v1h-1zM22,10h1v1h-1zM24,10h1v1h-1zM26,10h7v1h-7zM12,11h1v1h-1zM14,11h3v1h-3zM18,11h1v1h-1zM20,11h1v1h-1zM24,11h1v1h-1zM4,12h1v1h-1zM6,12h5v1h-5zM14,12h1v1h-1zM20,12h2v1h-2zM23,12h1v1h-1zM26,12h5v1h-5zM4,13h4v1h-4zM14,13h2v1h-2zM17,13h3v1h-3zM22,13h7v1h-7zM32,13h1v1h-1zM4,14h1v1h-1zM6,14h2v1h-2zM9,14h3v1h-3zM17,14h5v1h-5zM24,14h2v1h-2zM28,14h1v1h-1zM4,15h2v1h-2zM7,15h1v1h-1zM9,15h1v1h-1zM12,15h1v1h-1zM14,15h4v1h-4zM19,15h1v1h-1zM22,15h3v1h-3zM27,15h3v1h-3zM31,15h1v1h-1zM6,16h2v1h-2zM10,16h1v1h-1zM13,16h4v1h-4zM18,16h2v1h-2zM21,16h1v1h-1zM23,16h1v1h-1zM27,16h1v1h-1zM29,16h2v1h-2zM6,17h1v1h-1zM11,17h1v1h-1zM13,17h1v1h-1zM16,17h1v1h-1zM19,17h2v1h-2zM22,17h7v1h-7zM32,17h1v1h-1zM4,18h3v1h-3zM8,18h3v1h-3zM12,18h4v1h-4zM24,18h1v1h-1zM27,18h1v1h-1zM29,18h2v1h-2zM8,19h1v1h-1zM11,19h3v1h-3zM15,19h2v1h-2zM18,19h1v1h-1zM20,19h1v1h-1zM22,19h2v1h-2zM26,19h1v1h-1zM28,19h1v1h-1zM31,19h1v1h-1zM4,20h1v1h-1zM9,20h2v1h-2zM12,20h3v1h-3zM16,20h1v1h-1zM20,20h3v1h-3zM27,20h1v1h-1zM29,20h2v1h-2zM4,21h1v1h-1zM6,21h4v1h-4zM11,21h2v1h-2zM15,21h5v1h-5zM21,21h1v1h-1zM23,21h2v1h-2zM26,21h3v1h-3zM30,21h1v1h-1zM32,21h1v1h-1zM4,22h1v1h-1zM8,22h1v1h-1zM10,22h2v1h-2zM13,22h1v1h-1zM17,22h4v1h-4zM22,22h1v1h-1zM25,22h1v1h-1zM30,22h1v1h-1zM4,23h1v1h-1zM7,23h3v1h-3zM15,23h3v1h-3zM19,23h1v1h-1zM23,23h5v1h-5zM31,23h1v1h-1zM4,24h1v1h-1zM6,24h1v1h-1zM8,24h5v1h-5zM14,24h1v1h-1zM18,24h2v1h-2zM23,24h6v1h-6zM30,24h3v1h-3zM12,25h1v1h-1zM16,25h1v1h-1zM19,25h3v1h-3zM24,25h1v1h-1zM28,25h5v1h-5zM4,26h7v1h-7zM13,26h3v1h-3zM21,26h1v1h-1zM23,26h2v1h-2zM26,26h1v1h-1zM28,26h3v1h-3zM4,27h1v1h-1zM10,27h1v1h-1zM12,27h4v1h-4zM18,27h1v1h-1zM20,27h1v1h-1zM24,27h1v1h-1zM28,27h1v1h-1zM31,27h1v1h-1zM4,28h1v1h-1zM6,28h3v1h-3zM10,28h1v1h-1zM12,28h1v1h-1zM14,28h1v1h-1zM16,28h1v1h-1zM20,28h1v1h-1zM22,28h1v1h-1zM24,28h5v1h-5zM30,28h1v1h-1zM32,28h1v1h-1zM4,29h1v1h-1zM6,29h3v1h-3zM10,29h1v1h-1zM12,29h5v1h-5zM18,29h2v1h-2zM21,29h3v1h-3zM29,29h2v1h-2zM4,30h1v1h-1zM6,30h3v1h-3zM10,30h1v1h-1zM12,30h2v1h-2zM17,30h1v1h-1zM19,30h3v1h-3zM23,30h9v1h-9zM4,31h1v1h-1zM10,31h1v1h-1zM13,31h1v1h-1zM18,31h2v1h-2zM21,31h2v1h-2zM24,31h2v1h-2zM27,31h3v1h-3zM31,31h1v1h-1zM4,32h7v1h-7zM12,32h1v1h-1zM16,32h2v1h-2zM19,32h1v1h-1zM23,32h1v1h-1zM30,32h1v1h-1z";
+
+function renderTitle(){
+  stage.innerHTML = `
+  <div class="screen title-wrap">
+    <div class="hero-badge">مسابقة الفيزياء — الصف العاشر — الفصل الدراسي الأول</div>
+    <h1 class="hero-title">تمكين ⚡</h1>
+    <div class="hero-tagline">نتنافس لنتمكّن</div>
+    <p class="hero-sub">تفاعل صفّي مباشر يستخدم أسئلة الاختبارات النهائية الرسمية — اختر درسًا أو وحدة أو عدة وحدات، واختبر معلوماتك أنت أو زملاءك بالوقت المحدد.</p>
+    <div class="credit-block">
+      <div class="credit-name">إعداد: الأستاذ هشام فاضل السعيدي</div>
+      <div class="credit-pills">
+        <span class="pill b">معلم فيزياء</span>
+        <span class="pill b">مهندس ميكاترونكس</span>
+      </div>
+      <div class="credit-insta">
+        <a class="insta-qr" href="${INSTAGRAM_URL}" target="_blank" rel="noopener" title="اضغط أو امسح للمتابعة على إنستغرام">
+          <svg viewBox="0 0 ${INSTAGRAM_QR_VIEWBOX} ${INSTAGRAM_QR_VIEWBOX}" xmlns="http://www.w3.org/2000/svg">
+            <rect width="${INSTAGRAM_QR_VIEWBOX}" height="${INSTAGRAM_QR_VIEWBOX}" fill="#fff"/>
+            <path d="${INSTAGRAM_QR_PATH}" fill="#0b1030"/>
+          </svg>
+        </a>
+        <div class="insta-info">
+          <div class="insta-label">📸 تابعوني على إنستغرام</div>
+          <a class="insta-handle" dir="ltr" href="${INSTAGRAM_URL}" target="_blank" rel="noopener">@${INSTAGRAM_HANDLE}</a>
+        </div>
+      </div>
+      <div class="credit-copyright">© جميع الحقوق محفوظة للأستاذ هشام فاضل السعيدي — يُمنع نسخ الأداة أو إعادة نشرها دون إذن</div>
+    </div>
+    <div class="btn-row title-btn-row">
+      <button class="big-btn" id="startBtn">ابدأ المسابقة ⚡</button>
+      ${ROSTER_DATA.sections.length ? '<button class="big-btn ghost" id="seatingBtn">🪑 توزيع الطلبة على المجموعات</button>' : ''}
+    </div>
+  </div>`;
+  if($('#seatingBtn')) $('#seatingBtn').onclick = ()=>{ playOptionClickSfx(); go('seating'); };
+  $('#startBtn').onclick = ()=>{ playOptionClickSfx(); go('setup'); };
+}
+
+/* ================= seating list → PDF download =================
+   The artifact viewer runs in a sandboxed frame where window.print() does
+   nothing, so "طباعة قوائم المجموعات" is produced as a real downloadable
+   PDF instead: the group cards are drawn onto an offscreen <canvas> (using
+   the browser's own Arabic text shaping, exactly as the live screen draws
+   them), turned into one high-res JPEG, wrapped in a tiny hand-built
+   single-page PDF container (no external library needed), and handed to
+   the viewer via the platform's `downloads` capability. */
+function drawRoundedRectPath(ctx,x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.lineTo(x+w-r,y);
+  ctx.arcTo(x+w,y,x+w,y+r,r);
+  ctx.lineTo(x+w,y+h-r);
+  ctx.arcTo(x+w,y+h,x+w-r,y+h,r);
+  ctx.lineTo(x+r,y+h);
+  ctx.arcTo(x,y+h,x,y+h-r,r);
+  ctx.lineTo(x,y+r);
+  ctx.arcTo(x,y,x+r,y,r);
+  ctx.closePath();
+}
+// shrinks a font size (never grows it) until `text` fits within maxWidth on this ctx — a cheap
+// per-line safety net against an unusually long name or a long physicist-name title overflowing its card.
+function fittedFontPx(ctx, text, maxWidth, basePx, fontTemplate){
+  let size = basePx;
+  ctx.font = fontTemplate(size);
+  while(size > 11 && ctx.measureText(text).width > maxWidth){
+    size -= 1;
+    ctx.font = fontTemplate(size);
+  }
+  return size;
+}
+async function ensureCanvasFontsReady(){
+  // best-effort only: if the Cairo/Tajawal font files are slow or fail to load (flaky network, blocked
+  // request), we must not hang the download button forever — fall back to the default sans-serif
+  // after a short timeout rather than wait indefinitely.
+  try{
+    if(document.fonts){
+      const loads = Promise.allSettled([
+        document.fonts.load('800 46px Cairo'),
+        document.fonts.load('700 26px Tajawal'),
+        document.fonts.load('600 26px Tajawal'),
+        document.fonts.load('500 26px Tajawal'),
+      ]).then(()=>document.fonts.ready).catch(()=>{});
+      const timeout = new Promise(res=>setTimeout(res, 2500));
+      await Promise.race([loads, timeout]);
+    }
+  }catch(e){}
+}
+// wraps one JPEG image as a minimal, valid single-page PDF (A4) — written by hand so no PDF library
+// needs to be bundled into the artifact; the JPEG's own bytes are embedded as-is (DCTDecode), so there's
+// no re-encoding cost beyond the one JPEG export already done by the canvas.
+function buildPdfSinglePageJpeg(jpegBytes, pxW, pxH){
+  const pageW = 595.28, pageH = 841.89; // A4 in PDF points
+  const enc = new TextEncoder();
+  const parts = [];
+  let offset = 0;
+  const objOffsets = {};
+  function push(x){
+    const bytes = (typeof x==='string') ? enc.encode(x) : x;
+    parts.push(bytes);
+    offset += bytes.length;
+  }
+  push('%PDF-1.4\n');
+  objOffsets[1]=offset; push('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+  objOffsets[2]=offset; push('2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n');
+  objOffsets[3]=offset; push(`3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW} ${pageH}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n`);
+  objOffsets[4]=offset; push(`4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${pxW} /Height ${pxH} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpegBytes.length} >>\nstream\n`);
+  push(jpegBytes);
+  push('\nendstream\nendobj\n');
+  const contentStr = `q ${pageW} 0 0 ${pageH} 0 0 cm /Im0 Do Q`;
+  const contentBytes = enc.encode(contentStr);
+  objOffsets[5]=offset; push(`5 0 obj\n<< /Length ${contentBytes.length} >>\nstream\n`);
+  push(contentBytes);
+  push('\nendstream\nendobj\n');
+  const xrefOffset = offset;
+  let xref = 'xref\n0 6\n0000000000 65535 f \n';
+  for(let i=1;i<=5;i++) xref += String(objOffsets[i]).padStart(10,'0') + ' 00000 n \n';
+  push(xref);
+  push(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`);
+  const total = parts.reduce((s,p)=>s+p.length,0);
+  const out = new Uint8Array(total);
+  let pos=0;
+  for(const p of parts){ out.set(p,pos); pos+=p.length; }
+  return out;
+}
+// renders شعبة sec's group cards (number + physicist name + numbered member list) to a high-res
+// canvas — same content as the on-screen seating cards — then packages it as a one-page PDF Blob.
+async function buildSeatingPdfBlob(sec){
+  await ensureCanvasFontsReady();
+  const W = 1600, H = 2263; // ~A4 portrait proportions at high resolution for crisp print
+  const canvas = document.createElement('canvas');
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext('2d');
+  ctx.direction = 'rtl';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0,0,W,H);
+
+  const marginX = 70, marginTop = 70;
+  let y = marginTop;
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#0b1030';
+  ctx.font = '800 32px Cairo, Tajawal, sans-serif';
+  ctx.fillStyle = '#0b7d6e';
+  ctx.fillText('تمكين: نتنافس لنتمكّن', W/2, y+32);
+  y += 52;
+  ctx.fillStyle = '#0b1030';
+  ctx.font = '800 46px Cairo, Tajawal, sans-serif';
+  ctx.fillText('🪑 توزيع الطلبة على المجموعات', W/2, y+46);
+  y += 68;
+  ctx.font = '600 28px Tajawal, sans-serif';
+  ctx.fillStyle = '#3b4160';
+  ctx.fillText(`شعبة ${sec.label} — ${sec.students.length} طالبًا`, W/2, y+28);
+  y += 48;
+  ctx.strokeStyle = '#d8dbe8';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(marginX,y); ctx.lineTo(W-marginX,y); ctx.stroke();
+  y += 38;
+
+  const headerBottom = y;
+  const contentLeft = marginX, contentRight = W - marginX;
+  const contentWidth = contentRight - contentLeft;
+  const colGap = 30;
+  const colWidth = (contentWidth - colGap) / 2;
+  const rowGap = 26;
+  const cardPad = 28;
+  const titleLineH = 42;
+  const memberLineH = 36;
+
+  const maxMembers = Math.max(1, ...sec.groups.map(g=>g.members.length));
+  const cardHeight = cardPad*2 + titleLineH + 14 + maxMembers*memberLineH;
+  const rows = Math.ceil(sec.groups.length/2);
+  const gridHeight = rows*cardHeight + (rows-1)*rowGap;
+  const availableHeight = H - headerBottom - marginTop;
+  const scale = gridHeight > availableHeight ? Math.max(0.55, availableHeight/gridHeight) : 1;
+
+  const sCardHeight = cardHeight*scale, sRowGap = rowGap*scale, sCardPad = cardPad*scale, sTitleLineH = titleLineH*scale, sMemberLineH = memberLineH*scale;
+  const titleBasePx = 30*scale, badgeBasePx = 22*scale, memberBasePx = 24*scale;
+
+  sec.groups.forEach((g,i)=>{
+    const col = i%2, row = Math.floor(i/2);
+    const cardX = (col===0) ? (contentRight-colWidth) : contentLeft;
+    const cardY = headerBottom + row*(sCardHeight+sRowGap);
+
+    ctx.strokeStyle = '#0b1030';
+    ctx.lineWidth = 2.5;
+    drawRoundedRectPath(ctx, cardX, cardY, colWidth, sCardHeight, 14);
+    ctx.stroke();
+
+    const titleText = g.label + (g.physName ? '  —  '+g.physName : '');
+    const availTitleW = colWidth - sCardPad*2 - 140*scale; // leave room for the count badge on the left
+    const titlePx = fittedFontPx(ctx, titleText, availTitleW, titleBasePx, s=>`800 ${s}px Cairo, sans-serif`);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#0b7d6e';
+    ctx.font = `800 ${titlePx}px Cairo, sans-serif`;
+    ctx.fillText(titleText, cardX+colWidth-sCardPad, cardY+sCardPad+titlePx*0.78);
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#555c7a';
+    ctx.font = `700 ${badgeBasePx}px Tajawal, sans-serif`;
+    ctx.fillText(`${g.members.length} طلبة`, cardX+sCardPad, cardY+sCardPad+badgeBasePx*0.78);
+
+    const numbered = g.members.map(m=>({name:m, num: sec.students.indexOf(m)+1})).sort((a,b)=>a.num-b.num);
+    const availMemberW = colWidth - sCardPad*2;
+    let my = cardY + sCardPad + sTitleLineH + 12*scale + memberBasePx*0.8;
+    numbered.forEach(s=>{
+      const line = `⭐ (${s.num}) ${s.name}`;
+      const px = fittedFontPx(ctx, line, availMemberW, memberBasePx, sz=>`500 ${sz}px Tajawal, sans-serif`);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#1a1a2e';
+      ctx.font = `500 ${px}px Tajawal, sans-serif`;
+      ctx.fillText(line, cardX+colWidth-sCardPad, my);
+      my += sMemberLineH;
+    });
+  });
+
+  const jpegBlob = await new Promise(res=>canvas.toBlob(res,'image/jpeg',0.95));
+  const jpegBytes = new Uint8Array(await jpegBlob.arrayBuffer());
+  const pdfBytes = buildPdfSinglePageJpeg(jpegBytes, canvas.width, canvas.height);
+  return new Blob([pdfBytes], {type:'application/pdf'});
+}
+
+function renderSeating(){
+  const sections = ROSTER_DATA.sections;
+  const sec = S.seatSectionId ? sections.find(s=>s.id===S.seatSectionId) : null;
+  stage.innerHTML = `
+  <div class="screen">
+    <h2 class="no-print" style="text-align:center;font-size:clamp(28px,4vw,40px)">🪑 توزيع الطلبة على المجموعات</h2>
+    <p class="section-hint no-print" style="text-align:center">اختر الشعبة لعرض توزيع الطلبة على مجموعاتها. التوزيع عشوائي، وثابت لا يتغيّر بنفسه — حتى تُجمع نقاط كل مجموعة بثبات طوال الفصل الدراسي ويعتاد الطلبة على مجموعتهم. اضغط "توزيع عشوائي جديد" فقط إذا أردت إعادة الخلط من جديد.</p>
+    <div class="field-row no-print">
+      <select id="seatSectionSel" class="seat-select">
+        <option value="">اختر الشعبة...</option>
+        ${sections.map(s=>`<option value="${s.id}" ${S.seatSectionId===s.id?'selected':''}>${escapeHtml(s.label)} (${s.students.length} طالبًا)</option>`).join('')}
+      </select>
+    </div>
+    <div class="field-row no-print" style="align-items:center">
+      <button class="small-btn" id="exportGroupsBtn">📋 نسخ أسماء المجموعات والتوزيع لكل الشعب (لإرسالها إلى Claude)</button>
+      <div id="exportGroupsBox" hidden style="width:100%;display:flex;flex-direction:column;gap:6px">
+        <div class="section-hint" id="exportGroupsMsg"></div>
+        <textarea id="exportGroupsTA" rows="6" readonly dir="rtl" style="font-size:12px"></textarea>
+      </div>
+    </div>
+    ${sec ? `
+    <div class="print-header">تمكين: نتنافس لنتمكّن — توزيع الطلبة على المجموعات — شعبة ${escapeHtml(sec.label)} (${sec.students.length} طالبًا)</div>
+    <div class="seat-grid">
+      ${sec.groups.map(g=>{
+        const numbered = g.members.map(m=>({name:m, num: sec.students.indexOf(m)+1})).sort((a,b)=>a.num-b.num);
+        return `
+      <div class="seat-card">
+        <div class="seat-title">${escapeHtml(g.label)}${g.physName?` <span class="phys-name">— ${escapeHtml(g.physName)}</span>`:''} <span class="seat-count">${g.members.length} طلبة</span></div>
+        <div class="seat-members">${numbered.map(s=>`⭐ (${s.num}) ${escapeHtml(s.name)}`).join('<br>')}</div>
+      </div>
+      `;
+      }).join('')}
+    </div>
+    <div class="btn-row no-print" style="margin-top:16px">
+      <button class="big-btn ghost" id="backBtnSeating">◀ رجوع</button>
+      <button class="big-btn warn" id="reshuffleBtn">🎲 توزيع عشوائي جديد</button>
+      <button class="big-btn" id="downloadPdfBtn">⬇️ تنزيل قوائم المجموعات PDF</button>
+    </div>
+    ` : `
+    <div class="btn-row">
+      <button class="big-btn ghost" id="backBtnSeating">◀ رجوع</button>
+    </div>
+    `}
+  </div>`;
+
+  const sel = $('#seatSectionSel');
+  if(sel) sel.onchange = e=>{ playOptionClickSfx(); S.seatSectionId = e.target.value || null; render(); };
+
+  // exports THIS device's group names (physicist names) + membership for every شعبة as compact text —
+  // members as their roster numbers (كشف order) — so the teacher can paste it to Claude and get a printed
+  // list that matches exactly what this device shows (names/reshuffles live only in this browser's storage).
+  const exportBtn = $('#exportGroupsBtn');
+  if(exportBtn) exportBtn.onclick = async ()=>{
+    playOptionClickSfx();
+    const lines = ['#توزيع_المجموعات'];
+    sections.forEach(s=>{
+      s.groups.forEach(g=>{
+        const nums = g.members.map(m=>s.students.indexOf(m)+1).sort((a,b)=>a-b);
+        lines.push(`${s.id} | ${s.label} | ${g.label} | ${g.physName||'-'} | ${nums.join(',')}`);
+      });
+    });
+    const text = lines.join('\n');
+    const box = $('#exportGroupsBox'), ta = $('#exportGroupsTA'), msg = $('#exportGroupsMsg');
+    box.hidden = false; ta.value = text;
+    let copied = false;
+    try{ if(navigator.clipboard && navigator.clipboard.writeText){ await navigator.clipboard.writeText(text); copied = true; } }catch(err){}
+    if(!copied){ try{ ta.focus(); ta.select(); copied = document.execCommand && document.execCommand('copy'); }catch(err){} }
+    msg.textContent = copied
+      ? '✅ تم النسخ — الصقه الآن في محادثة Claude.'
+      : 'انسخ النص أدناه كاملًا (اضغط عليه مطولًا ← تحديد الكل ← نسخ) ثم الصقه في محادثة Claude.';
+    ta.focus(); ta.select();
+  };
+
+  const reshuffleBtn = $('#reshuffleBtn');
+  if(reshuffleBtn) reshuffleBtn.onclick = ()=>{
+    if(reshuffleBtn.dataset.armed){
+      reshuffleSectionGroups(sec);
+      playOptionClickSfx();
+      render();
+    } else {
+      reshuffleBtn.dataset.armed = '1';
+      reshuffleBtn.textContent = '⚠️ اضغط مرة أخرى للتأكيد (سيُفقد الترتيب الحالي)';
+      setTimeout(()=>{ if(reshuffleBtn){ reshuffleBtn.dataset.armed=''; reshuffleBtn.textContent='🎲 توزيع عشوائي جديد'; } }, 2500);
+    }
+  };
+
+  const downloadPdfBtn = $('#downloadPdfBtn');
+  if(downloadPdfBtn) downloadPdfBtn.onclick = async ()=>{
+    if(downloadPdfBtn.dataset.busy) return;
+    playOptionClickSfx();
+    downloadPdfBtn.dataset.busy = '1';
+    const origText = downloadPdfBtn.textContent;
+    downloadPdfBtn.disabled = true;
+    downloadPdfBtn.textContent = '⏳ جارٍ تحضير الملف...';
+    try{
+      const pdfBlob = await buildSeatingPdfBlob(sec);
+      const safeName = sec.label.replace(/[^\p{L}\p{N}]+/gu, '_');
+      const filename = `توزيع_المجموعات_${safeName}.pdf`;
+      // The ONLY way Claude's hosted-page platform currently hands a generated file to a page's
+      // viewer is the `downloads` capability — and it only grants to signed-in members of this
+      // artifact's own organization, so it fails for almost everyone opening a shared link. We tried
+      // every workaround (a forced <a download> click, a Blob save, opening/navigating to a blob: URL
+      // in a new tab or the same tab) and confirmed none of them actually deliver the file here: the
+      // platform blocks blob:/data: URIs from reaching the viewer entirely, so those attempts produced
+      // a tab/page that opens but stays empty. There is currently no reliable client-side way around
+      // this, so rather than fake a success message, we try the capability (works for some viewers)
+      // and otherwise tell the teacher plainly how to actually get the file.
+      let savedViaCapability = false;
+      try{
+        if(typeof window.claude!=='undefined' && window.claude.use){
+          const downloads = await window.claude.use('downloads');
+          if(downloads){
+            await downloads.save({ filename, data: pdfBlob });
+            savedViaCapability = true;
+          }
+        }
+      }catch(capErr){ /* not permitted for this viewer */ }
+
+      if(!savedViaCapability){
+        if(typeof window.claude==='undefined'){
+          // running as an ordinary website (own hosting — GitHub Pages, Netlify, a local file...), not
+          // inside Claude's artifact viewer: a plain Blob-URL download works normally here
+          const url = URL.createObjectURL(pdfBlob);
+          const a = document.createElement('a');
+          a.href = url; a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(()=>URL.revokeObjectURL(url), 4000);
+        } else {
+          // inside Claude's artifact viewer without the downloads permission — nothing client-side can
+          // deliver the file here, so say so plainly instead of pretending
+          alert('تنزيل الملف تلقائيًا من هذه الصفحة غير مدعوم حاليًا من منصة Claude لغير أعضاء نفس الحساب. ارجع إلى محادثة Claude التي تنشئ هذه الأداة واطلب "أرسل لي قوائم المجموعات PDF" — سيرسلها لك مباشرة في المحادثة خلال دقيقة.');
+        }
+      }
+    }catch(e){
+      if(!e || e.code!=='declined'){
+        alert('حدث خطأ أثناء إنشاء ملف PDF. حاول مرة أخرى.');
+      }
+    }finally{
+      downloadPdfBtn.disabled = false;
+      downloadPdfBtn.textContent = origText;
+      downloadPdfBtn.dataset.busy = '';
+    }
+  };
+
+  const backBtn = $('#backBtnSeating');
+  if(backBtn) backBtn.onclick = ()=>{ playBackSfx(); go('title'); };
+}
+
+function renderSetup(){
+  const units = COMPETE_DATA.UNITS;
+  const unitLessons = S.scopeUnit ? units.find(u=>u.name===S.scopeUnit).lessons : [];
+  const sec = currentSection();
+  const scopeIdxsAll = buildScopeIdxs(); // current نطاق الأسئلة selection, used to keep the مصدر counts consistent with it
+  stage.innerHTML = `
+  <div class="screen">
+    <div class="field-row">
+      <div class="step-label"><span class="n">١</span> الشعبة (الفصل)</div>
+      <select id="sectionSel" ${S.wheelSpinning?'disabled':''}>
+        <option value="">قائمة مخصصة (بدون شعبة)</option>
+        ${ROSTER_DATA.sections.map(s=>`<option value="${s.id}" ${S.sectionId===s.id?'selected':''}>${escapeHtml(s.label)} (${s.students.length} طالبًا)</option>`).join('')}
+      </select>
+      <div class="section-hint">${sec? `📋 المجموعات وقائمة الطلبة من شعبة ${escapeHtml(sec.label)} — ثابتة لا تتغيّر بين الجولات.` : 'اختر شعبة لتحميل قائمتها الرسمية ومجموعاتها الثابتة تلقائيًا، أو استمر بقائمة مخصّصة.'}</div>
+    </div>
+
+    <div class="field-row">
+      <div class="step-label"><span class="n">٢</span> مصدر الأسئلة (اختر مصدرًا واحدًا أو أكثر)</div>
+      <div class="src-check-grid" id="sourceChecks">
+        <label class="src-check ${S.questionSources.exam?'on':''}">
+          <input type="checkbox" data-v="exam" ${S.questionSources.exam?'checked':''} ${S.wheelSpinning?'disabled':''}>
+          <span class="src-check-label">الاختبارات النهائية الرسمية</span>
+          <span class="src-check-count">(${countBySource(scopeIdxsAll,'exam')} سؤال)</span>
+        </label>
+        <label class="src-check ${S.questionSources.studentBook?'on':''}">
+          <input type="checkbox" data-v="studentBook" ${S.questionSources.studentBook?'checked':''} ${S.wheelSpinning?'disabled':''}>
+          <span class="src-check-label">كتاب الطالب</span>
+          <span class="src-check-count">(${countBySource(scopeIdxsAll,'studentBook')} سؤال)</span>
+        </label>
+        <label class="src-check ${S.questionSources.activityBook?'on':''}">
+          <input type="checkbox" data-v="activityBook" ${S.questionSources.activityBook?'checked':''} ${S.wheelSpinning?'disabled':''}>
+          <span class="src-check-label">كتاب النشاط</span>
+          <span class="src-check-count">(${countBySource(scopeIdxsAll,'activityBook')} سؤال)</span>
+        </label>
+      </div>
+      <div class="section-hint">${Object.values(S.questionSources).some(Boolean) ? '📘 يمكن الجمع بين أكثر من مصدر معًا — مثلًا كتاب الطالب وكتاب النشاط معًا بدون أسئلة الاختبارات.' : '⚠️ اختر مصدرًا واحدًا على الأقل لتظهر الأسئلة.'}</div>
+    </div>
+
+    <div class="field-row">
+      <div class="step-label"><span class="n">٣</span> نطاق الأسئلة</div>
+      <div class="seg" id="scopeSeg">
+        <button data-v="all" class="${S.scopeType==='all'?'on':''}" ${S.wheelSpinning?'disabled':''}>كل الوحدات</button>
+        <button data-v="units" class="${S.scopeType==='units'?'on':''}" ${S.wheelSpinning?'disabled':''}>عدة وحدات</button>
+        <button data-v="unit" class="${S.scopeType==='unit'?'on':''}" ${S.wheelSpinning?'disabled':''}>وحدة معيّنة</button>
+        <button data-v="lesson" class="${S.scopeType==='lesson'?'on':''}" ${S.wheelSpinning?'disabled':''}>درس معيّن</button>
+      </div>
+      ${S.scopeType==='units' ? (()=>{
+        const selPos = units.map((u,i)=>S.scopeUnits.includes(u.name)?i:-1).filter(i=>i>=0);
+        const fromName = selPos.length ? units[selPos[0]].name : '';
+        const toName = selPos.length ? units[selPos[selPos.length-1]].name : '';
+        const dis = S.wheelSpinning?'disabled':'';
+        const selCount = countSelectedSources(scopeIdxsAll);
+        return `
+      <div class="units-box">
+        <div class="units-range">
+          <span>⚡ تحديد سريع: من</span>
+          <select id="unitFromSel" ${dis}>
+            <option value="">—</option>
+            ${units.map(u=>`<option value="${escapeHtml(u.name)}" ${fromName===u.name?'selected':''}>الوحدة ${escapeHtml(u.name)}</option>`).join('')}
+          </select>
+          <span>إلى</span>
+          <select id="unitToSel" ${dis}>
+            <option value="">—</option>
+            ${units.map(u=>`<option value="${escapeHtml(u.name)}" ${toName===u.name?'selected':''}>الوحدة ${escapeHtml(u.name)}</option>`).join('')}
+          </select>
+        </div>
+        <div class="section-hint">أو اضغط على الوحدات لاختيار أي مجموعة منها (مثلًا الثانية والثالثة فقط).</div>
+        <div class="unit-check-grid" id="unitChecks">
+          ${units.map(u=>{
+            const on = S.scopeUnits.includes(u.name);
+            const n = countSelectedSources(u.lessons);
+            return `<label class="src-check ${on?'on':''} ${n===0?'empty':''}">
+              <input type="checkbox" data-v="${escapeHtml(u.name)}" ${on?'checked':''} ${dis}>
+              <span class="src-check-label">الوحدة ${escapeHtml(u.name)}</span>
+              <span class="src-check-count">(${n} سؤال)</span>
+            </label>`;
+          }).join('')}
+        </div>
+        <div class="units-actions">
+          ${S.scopeUnits.length ? `<div class="units-summary">✅ المختار: <b>${escapeHtml(unitsSelectionLabel())}</b> — ${selCount} سؤال من المصادر المحددة</div>`
+            : `<div class="units-summary warn">⚠️ اختر وحدة واحدة على الأقل — من التحديد السريع أو بالضغط على الوحدات.</div>`}
+          ${S.scopeUnits.length ? `<button class="small-btn" id="clearUnits" style="margin-inline-start:auto" ${dis}>✖ مسح التحديد</button>` : ''}
+        </div>
+      </div>`;
+      })() : ''}
+      <select id="unitSel" ${(S.scopeType==='all'||S.scopeType==='units')?'hidden':''} ${S.wheelSpinning?'disabled':''}>
+        <option value="">اختر الوحدة...</option>
+        ${units.map(u=>`<option value="${escapeHtml(u.name)}" ${S.scopeUnit===u.name?'selected':''}>الوحدة ${escapeHtml(u.name)} (${countSelectedSources(u.lessons)} سؤال)</option>`).join('')}
+      </select>
+      <select id="lessonSel" ${S.scopeType!=='lesson' || !S.scopeUnit ? 'hidden':''} ${S.wheelSpinning?'disabled':''}>
+        <option value="">اختر الدرس...</option>
+        ${unitLessons.map(i=>{
+          const lm = lessonMetaByIdx(i);
+          const cnt = countSelectedSources([i]);
+          return `<option value="${i}" ${S.scopeLesson===i?'selected':''}>${escapeHtml(lm.title)} (${cnt} سؤال)</option>`;
+        }).join('')}
+      </select>
+    </div>
+
+    <div class="field-row">
+      <div class="step-label"><span class="n">٤</span> نمط المسابقة</div>
+      <div class="mode-cards">
+        <div class="mode-card ${S.mode==='random'?'on':''}" data-mode="random">
+          <div class="ic">🎲</div><div class="t">سؤال عشوائي</div>
+          <div class="d">للفرقة أو المجموعة — تختار الأداة سؤالًا عشوائيًا</div>
+        </div>
+        <div class="mode-card ${S.mode==='student'?'on':''}" data-mode="student">
+          <div class="ic">👤</div><div class="t">اختيار طالب</div>
+          <div class="d">تختار الأداة طالبًا عشوائيًا من القائمة ليجيب</div>
+        </div>
+      </div>
+    </div>
+
+    ${S.mode==='random' ? (sec ? `
+    <div class="roster-box">
+      <div class="section-hint">🪑 مجموعات ثابتة لشعبة ${escapeHtml(sec.label)} — الأسماء لا تتغيّر بين الجولات حتى تُحصد نقاط كل مجموعة بدقة.</div>
+      ${buildWheelSVG(sec.groups.map(g=>g.label), 'groupWheelGroup')}
+      <div class="wheel-spin-row">
+        <button class="small-btn" id="pickGroup" ${S.wheelSpinning?'disabled':''}>${S.wheelSpinning?'🎡 العجلة تدور...':'🎡 تدوير العجلة'}</button>
+      </div>
+      <label class="check-row"><input type="checkbox" id="noRepeatGroup" ${loadLS('pcomp_norepeat_group',true)?'checked':''} ${S.wheelSpinning?'disabled':''}> بلا تكرار حتى تنتهي كل المجموعات</label>
+      ${!S.wheelSpinning && S.pickedGroup ? `
+      <div class="presence-row confirmed">🎲 المجموعة المختارة: <span class="picked-name">${escapeHtml(groupDisplayLabel(sec, S.pickedGroup))}</span></div>
+      <div class="group-members">${escapeHtml((sec.groups.find(g=>g.label===S.pickedGroup)||{members:[]}).members.join('، '))}</div>
+      ` : ''}
+    </div>
+    ` : `
+    <div class="field-row">
+      <input type="text" id="teamName" placeholder="اسم الفريق / المجموعة (اختياري)" value="${escapeHtml(S.teamName)}">
+    </div>`) : `
+    <div class="roster-box">
+      ${sec ? `<div class="section-hint">📋 القائمة الرسمية لشعبة ${escapeHtml(sec.label)} (${sec.students.length} طالبًا) — يمكنك التعديل عند الحاجة.</div>` : ''}
+      <textarea id="rosterTA" rows="3" placeholder="أدخل أسماء الطلبة، اسم في كل سطر">${escapeHtml(S.roster.join('\n'))}</textarea>
+      <div class="roster-pick">
+        <button class="small-btn" id="saveRoster">💾 حفظ القائمة</button>
+      </div>
+      ${S.roster.length ? buildWheelSVG(S.roster, 'studentWheelGroup', true) : `<div class="section-hint">أدخل أسماء الطلبة أولاً لتظهر عجلة الاختيار.</div>`}
+      <div class="wheel-spin-row">
+        <button class="small-btn" id="pickStudent" ${S.wheelSpinning?'disabled':''}>${S.wheelSpinning?'🎡 العجلة تدور...':'🎡 تدوير العجلة'}</button>
+      </div>
+      <label class="check-row"><input type="checkbox" id="noRepeat" ${loadLS('pcomp_norepeat',true)?'checked':''} ${S.wheelSpinning?'disabled':''}> بلا تكرار حتى تنتهي القائمة</label>
+      ${!S.wheelSpinning && S.pickedStudent ? (S.pickedConfirmed ? `
+      <div class="presence-row confirmed">✅ <span class="picked-name">${escapeHtml(S.pickedStudent)}</span> — حاضر ومؤكد</div>
+      ` : `
+      <div class="presence-row">
+        <div class="presence-q">هل <span class="picked-name">${escapeHtml(S.pickedStudent)}</span> حاضر؟</div>
+        <div class="presence-btns">
+          <button class="small-btn good" id="presentBtn">✅ حاضر</button>
+          <button class="small-btn bad" id="absentBtn">🔁 غائب — اختر غيره</button>
+        </div>
+      </div>
+      `) : ''}
+    </div>`}
+
+    <div class="field-row">
+      <div class="step-label"><span class="n">٥</span> المحكم الصغير (اختياري)</div>
+      <div class="judge-box">
+        <div class="judge-toggle-row">
+          <label><input type="checkbox" id="judgeToggle" ${S.judgeMode?'checked':''} ${S.wheelSpinning?'disabled':''}> 🧑‍⚖️ تفعيل المحكم الصغير</label>
+        </div>
+        <div class="judge-hint">طالب يتولى الحكم على الإجابة قبل ظهور الإجابة النموذجية — وبعدها تُقيّم أنت حكمه أيضًا.</div>
+        ${S.judgeMode ? (sec ? `
+        <div class="section-hint">🎲 يُختار الحكم الصغير عشوائيًا وبعدل من طلبة شعبة ${escapeHtml(sec.label)} — وليس باختيارك، حتى تكون الفرصة متساوية.</div>
+        ${buildWheelSVG(sec.students, 'judgeWheelGroup', true)}
+        <div class="wheel-spin-row">
+          <button class="small-btn" id="pickJudge" ${S.wheelSpinning?'disabled':''}>${S.wheelSpinning?'🎡 العجلة تدور...':'🎲 اختيار حكم عشوائي'}</button>
+        </div>
+        <label class="check-row"><input type="checkbox" id="noRepeatJudge" ${loadLS('pcomp_norepeat_judge',true)?'checked':''} ${S.wheelSpinning?'disabled':''}> بلا تكرار حتى تكتمل الشعبة</label>
+        ${!S.wheelSpinning && S.pickedJudge ? `
+        <div class="presence-row confirmed">⚖️ الحكم الصغير لهذه الجولة: <span class="picked-name">${escapeHtml(S.pickedJudge)}</span></div>
+        ` : ''}
+        ` : `<input type="text" id="judgeName" placeholder="اسم المحكم الصغير (اختياري)" value="${escapeHtml(S.judgeName)}">`) : ''}
+      </div>
+    </div>
+
+    <div class="pool-count" id="poolCount"></div>
+    <div class="btn-row">
+      <button class="big-btn" id="goBtn">ابدأ السؤال ▶</button>
+    </div>
+  </div>`;
+
+  // restore the wheel to wherever it last landed (no animation) — only while not actively spinning,
+  // since a fresh spin resets and re-animates the wheel itself right after this render.
+  if(!S.wheelSpinning){
+    if($('#groupWheelGroup')) setWheelAngleInstant('groupWheelGroup', groupWheelAngle);
+    if($('#studentWheelGroup')) setWheelAngleInstant('studentWheelGroup', studentWheelAngle);
+    if($('#judgeWheelGroup')) setWheelAngleInstant('judgeWheelGroup', judgeWheelAngle);
+  }
+
+  // these all replace stage.innerHTML via render(), which would destroy the wheel's <g> mid-spin and
+  // tear down its animation with no transitionend ever firing — guarded here (in addition to being
+  // `disabled` in the markup above) so nothing can trigger that destructively while a wheel is spinning
+  const sectionSel = $('#sectionSel');
+  if(sectionSel) sectionSel.onchange = e=>{ if(S.wheelSpinning) return; setSection(e.target.value||null); };
+
+  $('#sourceChecks').querySelectorAll('input[type=checkbox]').forEach(cb=>{
+    cb.onchange = ()=>{ if(S.wheelSpinning) return; playOptionClickSfx(); S.questionSources[cb.dataset.v] = cb.checked; render(); };
+  });
+  $('#scopeSeg').querySelectorAll('button').forEach(b=>{
+    b.onclick = ()=>{
+      if(S.wheelSpinning) return; playOptionClickSfx();
+      S.scopeType=b.dataset.v;
+      if(S.scopeType==='all'){S.scopeUnit=null;S.scopeLesson=null;}
+      // moving from "وحدة معيّنة" to "عدة وحدات": start from that unit so the teacher only adds the rest
+      if(S.scopeType==='units' && !S.scopeUnits.length && S.scopeUnit) setScopeUnits([S.scopeUnit]);
+      render();
+    };
+  });
+  // ---- عدة وحدات: quick from/to range + per-unit checkboxes ----
+  const applyUnitRange = ()=>{
+    const names = COMPETE_DATA.UNITS.map(u=>u.name);
+    const f = $('#unitFromSel').value, t = $('#unitToSel').value;
+    if(!f && !t){ setScopeUnits([]); return; }
+    let a = names.indexOf(f||t), z = names.indexOf(t||f);
+    if(a>z){ const tmp=a; a=z; z=tmp; } // "من الثالثة إلى الأولى" is read as الأولى ← الثالثة
+    setScopeUnits(names.slice(a, z+1));
+  };
+  const unitFromSel = $('#unitFromSel');
+  if(unitFromSel) unitFromSel.onchange = ()=>{ if(S.wheelSpinning) return; playOptionClickSfx(); applyUnitRange(); render(); };
+  const unitToSel = $('#unitToSel');
+  if(unitToSel) unitToSel.onchange = ()=>{ if(S.wheelSpinning) return; playOptionClickSfx(); applyUnitRange(); render(); };
+  const unitChecks = $('#unitChecks');
+  if(unitChecks) unitChecks.querySelectorAll('input[type=checkbox]').forEach(cb=>{
+    cb.onchange = ()=>{
+      if(S.wheelSpinning) return; playOptionClickSfx();
+      const v = cb.dataset.v;
+      setScopeUnits(cb.checked ? S.scopeUnits.concat(v) : S.scopeUnits.filter(n=>n!==v));
+      render();
+    };
+  });
+  const clearUnits = $('#clearUnits');
+  if(clearUnits) clearUnits.onclick = ()=>{ if(S.wheelSpinning) return; playOptionClickSfx(); setScopeUnits([]); render(); };
+
+  const unitSel = $('#unitSel');
+  if(unitSel) unitSel.onchange = e=>{ if(S.wheelSpinning) return; S.scopeUnit = e.target.value||null; S.scopeLesson=null; render(); };
+  const lessonSel = $('#lessonSel');
+  if(lessonSel) lessonSel.onchange = e=>{ if(S.wheelSpinning) return; S.scopeLesson = e.target.value?parseInt(e.target.value,10):null; render(); };
+
+  stage.querySelectorAll('.mode-card').forEach(c=>{
+    c.onclick = ()=>{ if(S.wheelSpinning) return; playOptionClickSfx(); S.mode=c.dataset.mode; render(); };
+  });
+
+  const teamInput = $('#teamName');
+  if(teamInput) teamInput.oninput = e=> S.teamName = e.target.value;
+
+  const judgeToggle = $('#judgeToggle');
+  if(judgeToggle) judgeToggle.onchange = e=>{ if(S.wheelSpinning) return; S.judgeMode = e.target.checked; saveLS('pcomp_judgemode', S.judgeMode); render(); };
+  const judgeNameInput = $('#judgeName');
+  if(judgeNameInput) judgeNameInput.oninput = e=>{ S.judgeName = e.target.value; saveLS('pcomp_judgename', S.judgeName); };
+
+  const pickGroupBtn = $('#pickGroup');
+  if(pickGroupBtn) pickGroupBtn.onclick = ()=> doPickGroup(null);
+
+  const pickJudgeBtn = $('#pickJudge');
+  if(pickJudgeBtn) pickJudgeBtn.onclick = doPickJudge;
+
+  const rosterTA = $('#rosterTA');
+  if(rosterTA){
+    $('#saveRoster').onclick = ()=>{
+      S.roster = rosterTA.value.split('\n').map(s=>s.trim()).filter(Boolean);
+      if(!S.sectionId) saveLS('pcomp_roster_manual', S.roster);
+      rosterRemaining = S.roster.slice();
+      saveLS('pcomp_roster_remaining_'+sectionKey(), rosterRemaining);
+      $('#saveRoster').textContent = '✅ تم الحفظ';
+      setTimeout(()=>{ if($('#saveRoster')) $('#saveRoster').textContent='💾 حفظ القائمة'; },1200);
+    };
+    $('#pickStudent').onclick = ()=>{
+      S.roster = rosterTA.value.split('\n').map(s=>s.trim()).filter(Boolean);
+      if(!S.sectionId) saveLS('pcomp_roster_manual', S.roster);
+      doPickStudent(null);
+    };
+
+    const presentBtn = $('#presentBtn');
+    if(presentBtn) presentBtn.onclick = ()=>{
+      S.pickedConfirmed = true;
+      beep(880,.1,.035);
+      render();
+    };
+    const absentBtn = $('#absentBtn');
+    if(absentBtn) absentBtn.onclick = ()=>{
+      const noRepeat = $('#noRepeat').checked;
+      const absentName = S.pickedStudent;
+      // an absent student never actually answered — give their turn back for a future pick
+      if(noRepeat && absentName && rosterRemaining && !rosterRemaining.includes(absentName) && S.roster.includes(absentName)){
+        rosterRemaining.push(absentName);
+        saveLS('pcomp_roster_remaining_'+sectionKey(), rosterRemaining);
+      }
+      doPickStudent(absentName);
+    };
+  }
+
+  function doPickStudent(excludeName){
+    const noRepeat = $('#noRepeat') ? $('#noRepeat').checked : loadLS('pcomp_norepeat',true);
+    saveLS('pcomp_norepeat', noRepeat);
+    let pool = S.roster;
+    if(noRepeat){
+      if(!rosterRemaining || rosterRemaining.length===0){ rosterRemaining = S.roster.slice(); }
+      pool = rosterRemaining.filter(r=>S.roster.includes(r));
+      if(!pool.length){ rosterRemaining = S.roster.slice(); pool = rosterRemaining; }
+    }
+    if(excludeName && pool.length>1){ pool = pool.filter(r=>r!==excludeName); }
+    // never re-pick a student who is already this round's little judge (can't answer and judge at once)
+    if(S.judgeMode && S.pickedJudge && pool.length>1 && pool.some(r=>r!==S.pickedJudge)){ pool = pool.filter(r=>r!==S.pickedJudge); }
+    if(!pool.length) return;
+    const name = pool[Math.floor(Math.random()*pool.length)];
+    S.pickedStudent = name;
+    S.pickedConfirmed = false;
+    if(noRepeat){
+      rosterRemaining = rosterRemaining.filter(r=>r!==name);
+      saveLS('pcomp_roster_remaining_'+sectionKey(), rosterRemaining);
+    }
+    beep(700,.12,.04);
+    triggerStudentWheelSpin();
+  }
+
+  function doPickGroup(excludeLabel){
+    if(!sec || !sec.groups.length) return;
+    const noRepeat = $('#noRepeatGroup') ? $('#noRepeatGroup').checked : loadLS('pcomp_norepeat_group',true);
+    saveLS('pcomp_norepeat_group', noRepeat);
+    const allLabels = sec.groups.map(g=>g.label);
+    let pool = allLabels;
+    if(noRepeat){
+      if(!groupRemaining || groupRemaining.length===0){ groupRemaining = allLabels.slice(); }
+      pool = groupRemaining.filter(l=>allLabels.includes(l));
+      if(!pool.length){ groupRemaining = allLabels.slice(); pool = groupRemaining; }
+    }
+    if(excludeLabel && pool.length>1){ pool = pool.filter(l=>l!==excludeLabel); }
+    if(!pool.length) return;
+    const label = pool[Math.floor(Math.random()*pool.length)];
+    S.pickedGroup = label;
+    if(noRepeat){
+      groupRemaining = groupRemaining.filter(l=>l!==label);
+      saveLS('pcomp_group_remaining_'+sectionKey(), groupRemaining);
+    }
+    beep(700,.12,.04);
+    triggerGroupWheelSpin();
+  }
+
+  function doPickJudge(){
+    if(!sec || !sec.students.length) return;
+    const noRepeat = $('#noRepeatJudge') ? $('#noRepeatJudge').checked : loadLS('pcomp_norepeat_judge',true);
+    saveLS('pcomp_norepeat_judge', noRepeat);
+    const allNames = sec.students.slice();
+    // avoid picking a judge who is also the current contestant (can't judge yourself)
+    const exclude = new Set();
+    if(S.mode==='student' && S.pickedStudent) exclude.add(S.pickedStudent);
+    if(S.mode==='random' && S.pickedGroup){
+      const grp = sec.groups.find(g=>g.label===S.pickedGroup);
+      if(grp) grp.members.forEach(m=>exclude.add(m));
+    }
+    let base = allNames;
+    if(noRepeat){
+      // draws from the SAME shared rosterRemaining pool used for picking the answering student,
+      // so a student picked as judge here is removed from that pool too and won't be re-picked
+      // as the answering student later (and a student already used as an answerer won't be
+      // re-picked as judge) — until everyone in the شعبة has had a turn.
+      if(!rosterRemaining || rosterRemaining.length===0){ rosterRemaining = allNames.slice(); }
+      base = rosterRemaining.filter(n=>allNames.includes(n));
+      if(!base.length){ rosterRemaining = allNames.slice(); base = rosterRemaining; }
+    }
+    let pool = base.filter(n=>!exclude.has(n));
+    if(!pool.length) pool = base; // fallback so a pick always succeeds even in edge cases
+    if(!pool.length) return;
+    const name = pool[Math.floor(Math.random()*pool.length)];
+    S.pickedJudge = name;
+    if(noRepeat){
+      rosterRemaining = rosterRemaining.filter(n=>n!==name);
+      saveLS('pcomp_roster_remaining_'+sectionKey(), rosterRemaining);
+    }
+    beep(760,.12,.04);
+    triggerJudgeWheelSpin();
+  }
+
+  updatePoolCount();
+  $('#goBtn').onclick = startQuestion;
+
+  function updatePoolCount(){
+    const pool = buildPool();
+    const el = $('#poolCount');
+    if(el){
+      const scopeIdxs = buildScopeIdxs();
+      const examN = countBySource(scopeIdxs,'exam');
+      const studentN = countBySource(scopeIdxs,'studentBook');
+      const activityN = countBySource(scopeIdxs,'activityBook');
+      el.innerHTML = `عدد الأسئلة المتاحة في هذا النطاق: <b>${pool.length}</b>`
+        + `<div class="src-breakdown">📘 من إجمالي أسئلة هذا النطاق: <span class="exam-num">${examN}</span> من الاختبارات النهائية الرسمية، و${studentN} من كتاب الطالب، و${activityN} من كتاب النشاط</div>`;
+    }
+    const btn = $('#goBtn');
+    if(btn){
+      const needStudent = S.mode==='student' && (!S.pickedStudent || !S.pickedConfirmed);
+      const needGroup = S.mode==='random' && sec && !S.pickedGroup;
+      const needJudge = S.judgeMode && sec && !S.pickedJudge;
+      btn.disabled = pool.length===0 || needStudent || needGroup || needJudge || S.wheelSpinning;
+    }
+  }
+}
+
+function setSection(id){
+  S.sectionId = id || null;
+  saveLS('pcomp_section_id', S.sectionId);
+  const sec = currentSection();
+  S.roster = sec ? sec.students.slice() : loadLS('pcomp_roster_manual', []);
+  S.pickedStudent = null;
+  S.pickedConfirmed = false;
+  S.pickedGroup = null;
+  S.pickedJudge = null;
+  S.teamName = '';
+  S.wheelSpinning = false;
+  stopWheelSfx();
+  groupWheelAngle = 0;
+  studentWheelAngle = 0;
+  judgeWheelAngle = 0;
+  loadSectionRotationState();
+  render();
+}
+
+function startQuestion(){
+  const pool = buildPool();
+  if(!pool.length) return;
+  pauseAmbientMusic(); // ambient track stops the instant "ابدأ السؤال" is pressed; questions music takes over via startTimer()
+  const picked = pickFromPool(pool);
+  S.currentItem = picked.item;
+  S.currentLessonMeta = lessonMetaByIdx(picked.lessonIdx);
+  const m = itemFullMarks(S.currentItem);
+  S.totalTime = timeForMarks(m);
+  S.timeLeft = S.totalTime;
+  S.paused = false;
+  S.judgeVerdict = null;
+  S.judgeTimedOut = false;
+  go('question');
+  startTimer();
+}
+
+function rerollQuestion(){
+  clearInterval(S.timerId);
+  startQuestion();
+}
+
+// `name` is always the raw identity used as the scoreboard/rotation key — never change what it
+// returns. `displayName` is the same thing dressed up for the screen (adds the group's physicist
+// name for group mode); use it anywhere the participant is just being shown to the class.
+function currentParticipant(){
+  if(S.mode==='student') return { name: S.pickedStudent || '—', tag: 'الطالب', displayName: S.pickedStudent || '—' };
+  if(S.sectionId && S.pickedGroup) return { name: S.pickedGroup, tag: 'المجموعة', displayName: groupDisplayLabel(currentSection(), S.pickedGroup) };
+  return { name: S.teamName || 'الفريق', tag: 'الفريق / المجموعة', displayName: S.teamName || 'الفريق' };
+}
+
+function currentJudgeName(){
+  // شعبة selected -> the randomly-picked judge (fair, not teacher-typed); otherwise the manual fallback name
+  if(S.sectionId && S.pickedJudge) return S.pickedJudge;
+  return S.judgeName || 'المحكم الصغير';
+}
+
+/* ================= spinning wheel picker (groups + students + judge) ================= */
+let groupWheelAngle = 0;
+let studentWheelAngle = 0;
+let judgeWheelAngle = 0;
+
+// small tick/peg marks around the inner edge of the wheel's outer rim — purely decorative on their
+// own, but spinWheelAnimate() below fires a "tick" click each time one passes the fixed pointer while
+// the wheel is spinning, which is what turns them into a real-time clicking rhythm (see spinWheelAnimate).
+// Both the drawing here and the audio timing there read this SAME constant, so the clicks always land
+// exactly on the marks the eye can see.
+const WHEEL_TICK_COUNT = 60;
+const WHEEL_TICK_DEG = 360/WHEEL_TICK_COUNT;
+
+function buildWheelSVG(labels, groupElId, big){
+  const n = labels.length;
+  if(!n) return '';
+  const cx=150, cy=150, r=140;
+  const seg = 360/n;
+  const toXY = (angleDeg, radius) => {
+    const rad = angleDeg*Math.PI/180;
+    return { x: cx + radius*Math.sin(rad), y: cy - radius*Math.cos(rad) };
+  };
+  const fills = ['#2a3a72','#1c2a5c'];
+  const fontSize = n>26 ? 9 : (n>16 ? 11 : (n>8 ? 13 : 16));
+  let wedges = '';
+  for(let i=0;i<n;i++){
+    const a0 = i*seg, a1 = (i+1)*seg;
+    const p0 = toXY(a0, r), p1 = toXY(a1, r);
+    const large = seg>180 ? 1 : 0;
+    const mid = a0 + seg/2;
+    const lp = toXY(mid, r*0.72);
+    wedges += `<path d="M ${cx} ${cy} L ${p0.x.toFixed(2)} ${p0.y.toFixed(2)} A ${r} ${r} 0 ${large} 1 ${p1.x.toFixed(2)} ${p1.y.toFixed(2)} Z" fill="${fills[i%2]}" stroke="#4a5fb8" stroke-width="1"/>`;
+    wedges += `<text x="${lp.x.toFixed(2)}" y="${lp.y.toFixed(2)}" font-size="${fontSize}" font-family="Cairo, sans-serif" font-weight="800" fill="#eef2ff" text-anchor="middle" dominant-baseline="middle">${i+1}</text>`;
+  }
+  let ticks = '';
+  for(let i=0;i<WHEEL_TICK_COUNT;i++){
+    const ta = i*WHEEL_TICK_DEG;
+    const t0 = toXY(ta, 126), t1 = toXY(ta, 138);
+    ticks += `<line x1="${t0.x.toFixed(2)}" y1="${t0.y.toFixed(2)}" x2="${t1.x.toFixed(2)}" y2="${t1.y.toFixed(2)}" stroke="rgba(238,242,255,.4)" stroke-width="1.6"/>`;
+  }
+  return `
+  <div class="wheel-outer${big?' lg':''}">
+    <div class="wheel-pointer">▼</div>
+    <svg class="wheel-svg" viewBox="0 0 300 300">
+      <circle cx="150" cy="150" r="142" fill="none" stroke="#00e5c7" stroke-width="3" opacity=".55"/>
+      <g id="${groupElId}" class="wheel-rotor">${wedges}${ticks}<circle cx="150" cy="150" r="24" fill="#0a3d3a" stroke="#00e5c7" stroke-width="2"/></g>
+    </svg>
+  </div>`;
+}
+
+function setWheelAngleInstant(elId, deg){
+  const el = document.getElementById(elId);
+  if(!el) return;
+  el.style.transition = 'none';
+  el.style.transform = `rotate(${deg}deg)`;
+}
+
+function spinWheelAnimate(kind, n, winnerIndex, onDone){
+  const elId = kind==='group' ? 'groupWheelGroup' : (kind==='student' ? 'studentWheelGroup' : 'judgeWheelGroup');
+  const el = document.getElementById(elId);
+  if(!el || !n || winnerIndex<0){ onDone(); return; }
+  const seg = 360/n;
+  const spins = 5 + Math.floor(Math.random()*3); // 5..7 extra full turns for effect
+  const jitter = (Math.random()-0.5) * seg * 0.6; // land somewhere inside the wedge, not always dead-center
+  const target = spins*360 - (winnerIndex*seg + seg/2) + jitter;
+  const durationSec = 10 + Math.random()*20; // random spin speed each time — anywhere from a quick ~10s to a suspenseful ~30s
+  el.style.transition = 'none';
+  el.style.transform = 'rotate(0deg)';
+  void el.getBoundingClientRect(); // force reflow so the reset registers before animating
+  playWheelSfx();
+  scheduleWheelSfxCutoff(durationSec*1000); // sound is always cut/faded to match this exact spin's duration
+
+  // rhythmic tick clicks synced to the wheel's REAL rendered rotation — every animation frame we read
+  // the live interpolated transform matrix (getComputedStyle, not our own math), so the clicks track
+  // the actual cubic-bezier easing exactly: a fast blur of ticks while the wheel is spinning hard, then
+  // naturally spacing out into distinct clicks as it decelerates into its final resting wedge, just like
+  // a real prize wheel's peg striking a flapper.
+  let tickRafId = null;
+  let tickLastAngleMod = 0;
+  let tickCumulative = 0;
+  let tickLastBoundary = 0;
+  function tickFrame(){
+    const cs = getComputedStyle(el).transform;
+    if(cs && cs!=='none'){
+      const m = cs.match(/matrix\(([^)]+)\)/);
+      if(m){
+        const parts = m[1].split(',').map(Number);
+        let angleMod = Math.atan2(parts[1], parts[0]) * 180/Math.PI;
+        if(angleMod<0) angleMod += 360;
+        let delta = angleMod - tickLastAngleMod;
+        if(delta < -180) delta += 360;
+        else if(delta > 180) delta -= 360;
+        tickCumulative += delta;
+        tickLastAngleMod = angleMod;
+        const boundary = Math.floor(Math.abs(tickCumulative)/WHEEL_TICK_DEG);
+        if(boundary > tickLastBoundary){
+          tickLastBoundary = boundary;
+          playTick();
+        }
+      }
+    }
+    tickRafId = requestAnimationFrame(tickFrame);
+  }
+  tickRafId = requestAnimationFrame(tickFrame);
+
+  requestAnimationFrame(()=>{
+    requestAnimationFrame(()=>{
+      el.style.transition = `transform ${durationSec.toFixed(2)}s cubic-bezier(.12,.85,.22,1)`;
+      el.style.transform = `rotate(${target}deg)`;
+    });
+  });
+  // finish() is the single completion path, reached either by the real transitionend event or by
+  // the safety-net timer below — whichever comes first; `done` makes the other one a no-op. Without
+  // this, a spin could get stuck forever "spinning" with the button permanently disabled and no group
+  // ever shown — e.g. if something re-renders the setup screen mid-spin (replacing this exact <g>
+  // element with a fresh, un-rotated one) so the transition is torn down and never fires its end
+  // event. The safety net guarantees the teacher is never left staring at a frozen wheel: even in
+  // that failure case, the wheel is forced to its correct final angle and the pick is always shown
+  // within one spin's duration, no manual retry ever required.
+  let done = false;
+  function finish(){
+    if(done) return;
+    done = true;
+    el.removeEventListener('transitionend', onEnd);
+    clearTimeout(safetyTimer);
+    if(tickRafId){ cancelAnimationFrame(tickRafId); tickRafId=null; }
+    stopWheelSfx(); // safety net in case the scheduled cutoff hasn't fired yet (or fired early)
+    const normalized = ((target % 360)+360)%360;
+    setWheelAngleInstant(elId, normalized); // force the wheel to its true resting angle either way
+    if(kind==='group') groupWheelAngle = normalized;
+    else if(kind==='student') studentWheelAngle = normalized;
+    else judgeWheelAngle = normalized;
+    onDone();
+  }
+  const onEnd = (ev)=>{
+    if(ev.target!==el || ev.propertyName!=='transform') return;
+    finish();
+  };
+  el.addEventListener('transitionend', onEnd);
+  const safetyTimer = setTimeout(finish, durationSec*1000 + 900);
+}
+
+function triggerGroupWheelSpin(){
+  const sec = currentSection();
+  if(!sec) { render(); return; }
+  const winnerIndex = sec.groups.findIndex(g=>g.label===S.pickedGroup);
+  S.wheelSpinning = true;
+  render();
+  spinWheelAnimate('group', sec.groups.length, winnerIndex, ()=>{
+    S.wheelSpinning = false;
+    render();
+  });
+}
+
+function triggerStudentWheelSpin(){
+  const winnerIndex = S.roster.indexOf(S.pickedStudent);
+  S.wheelSpinning = true;
+  render();
+  spinWheelAnimate('student', S.roster.length, winnerIndex, ()=>{
+    S.wheelSpinning = false;
+    render();
+  });
+}
+
+function triggerJudgeWheelSpin(){
+  const sec = currentSection();
+  if(!sec) { render(); return; }
+  const winnerIndex = sec.students.indexOf(S.pickedJudge);
+  S.wheelSpinning = true;
+  render();
+  spinWheelAnimate('judge', sec.students.length, winnerIndex, ()=>{
+    S.wheelSpinning = false;
+    render();
+  });
+}
+
+let ringLen = 2*Math.PI*50;
+function renderQuestion(){
+  const it = S.currentItem;
+  const lm = S.currentLessonMeta;
+  const { displayName: participant, tag: ptag } = currentParticipant();
+  stage.innerHTML = `
+  <div class="screen">
+    <div class="q-meta">
+      <span class="badge">${escapeHtml(lm.title)}</span>
+      <span class="badge">${escapeHtml(it.src)}</span>
+      <span class="badge marks">الدرجة: ${itemFullMarks(it)}</span>
+    </div>
+    <div class="participant-row">
+      <div><div class="participant-tag">${ptag}</div><div class="participant-name">${escapeHtml(participant)}</div></div>
+      <div class="timer-wrap">
+        <div class="timer-ring">
+          <svg viewBox="0 0 120 120"><circle class="bgc" cx="60" cy="60" r="50"/><circle class="fgc" id="ringFg" cx="60" cy="60" r="50" stroke-dasharray="${ringLen}" stroke-dashoffset="0"/></svg>
+          <div class="timer-num" id="timerNum">${S.timeLeft}</div>
+        </div>
+      </div>
+    </div>
+    <div class="q-body">${renderQuestionHtml(it)}</div>
+    <div class="btn-row timer-ctrls">
+      <button class="small-btn" id="pauseBtn">${S.paused?'▶ استمرار':'⏸ إيقاف مؤقت'}</button>
+      <button class="small-btn" id="addTimeBtn">➕ ١٥ ثانية</button>
+      <button class="small-btn" id="changeQBtn" title="في حال كان هناك خطأ في السؤال أو أردت استبداله">🔁 تغيير السؤال</button>
+      <button class="big-btn warn" id="endTimeBtn">⏹ إنهاء الوقت الآن</button>
+    </div>
+  </div>`;
+  updateRing();
+  $('#pauseBtn').onclick = ()=>{
+    S.paused=!S.paused;
+    $('#pauseBtn').textContent = S.paused?'▶ استمرار':'⏸ إيقاف مؤقت';
+    if(S.paused) pauseBgMusic(); else playBgMusic();
+  };
+  $('#addTimeBtn').onclick = ()=>{ S.timeLeft+=15; S.totalTime+=15; updateRing(); };
+  // swaps in a different question for the SAME participant/team — same round, same timer rules —
+  // for when the current question turns out to have a mistake or the teacher just wants another one
+  $('#changeQBtn').onclick = ()=>{ playOptionClickSfx(); rerollQuestion(); };
+  $('#endTimeBtn').onclick = ()=>{ clearInterval(S.timerId); go('timeup'); };
+}
+
+function updateRing(){
+  const numEl = $('#timerNum'); const fg = $('#ringFg');
+  if(!numEl||!fg) return;
+  numEl.textContent = S.timeLeft;
+  const frac = Math.max(0, S.timeLeft/S.totalTime);
+  fg.setAttribute('stroke-dashoffset', ringLen*(1-frac));
+  let color = 'var(--accent)';
+  if(frac<0.5) color='var(--amber)';
+  if(frac<0.2) color='var(--bad)';
+  fg.style.stroke = color;
+  numEl.style.color = color;
+}
+
+function startTimer(){
+  clearInterval(S.timerId);
+  // start the questions track from the very beginning every round (not wherever a previous round
+  // left it paused at) — otherwise, after a round or two, only a shrinking tail of the ~3:11 track is
+  // ever heard before it hits its natural loop point, making it sound like it "restarts" far too soon
+  if(bgMusicEl) bgMusicEl.currentTime = 0;
+  playBgMusic();
+  S.timerId = setInterval(()=>{
+    if(S.paused) return;
+    S.timeLeft--;
+    updateRing();
+    if(S.timeLeft<=10 && S.timeLeft>0) beep(880,.08,.03);
+    if(S.timeLeft<=0){
+      clearInterval(S.timerId);
+      beep(220,.4,.06);
+      go('timeup');
+    }
+  },1000);
+}
+function stopTimerVisualOnly(){ /* keep interval running across re-renders of same screen only */ }
+
+function renderTimeup(){
+  clearInterval(S.timerId);
+  // questions music (bgMusic) keeps playing through timeup → judgment/answer, all the way to the
+  // result screen — it's only stopped there (renderResult), per the requested behavior
+  stage.innerHTML = `
+  <div class="screen center-msg">
+    <div class="big-emoji">⏰</div>
+    <h2>انتهى الوقت!</h2>
+    <p style="color:var(--text-dim)">ماذا تريد أن تفعل الآن؟</p>
+    <div class="btn-row">
+      <button class="big-btn" id="showAnsBtn">${S.judgeMode? '🧑‍⚖️ حكم المحكم الصغير' : '📖 عرض الإجابة'}</button>
+      <button class="big-btn ghost" id="rerollBtn">🔁 سؤال آخر</button>
+    </div>
+  </div>`;
+  $('#showAnsBtn').onclick = ()=> go(S.judgeMode ? 'judgeVerdict' : 'answer');
+  $('#rerollBtn').onclick = rerollQuestion;
+}
+
+function renderJudgeVerdict(){
+  const it = S.currentItem;
+  const participant = currentParticipant().displayName;
+  const judgeName = currentJudgeName();
+  S.judgeTotalTime = JUDGE_DECISION_TIME;
+  S.judgeTimeLeft = JUDGE_DECISION_TIME;
+  stage.innerHTML = `
+  <div class="screen">
+    <div class="q-body" style="max-height:28vh">${renderQuestionHtml(it)}</div>
+    <div class="center-msg" style="padding-top:6px">
+      <div class="timer-wrap" style="margin-bottom:2px">
+        <div class="timer-ring" style="width:88px;height:88px">
+          <svg viewBox="0 0 120 120"><circle class="bgc" cx="60" cy="60" r="50"/><circle class="fgc" id="judgeRingFg" cx="60" cy="60" r="50" stroke-dasharray="${ringLen}" stroke-dashoffset="0"/></svg>
+          <div class="timer-num" id="judgeTimerNum" style="font-size:24px">${S.judgeTimeLeft}</div>
+        </div>
+      </div>
+      <div class="big-emoji">🧑‍⚖️</div>
+      <h2 style="font-size:19px">هل يرى <span style="color:var(--amber)">${escapeHtml(judgeName)}</span> أن إجابة <span style="color:var(--amber)">${escapeHtml(participant)}</span> صحيحة؟</h2>
+      <p style="color:var(--text-dim);font-size:13px">قرارك أنت وحدك قبل أن تظهر الإجابة النموذجية — بسرعة، الوقت محدود!</p>
+      <div class="btn-row">
+        <button class="big-btn" id="judgeYesBtn">✅ صحيحة</button>
+        <button class="big-btn warn" id="judgeNoBtn">❌ خاطئة</button>
+      </div>
+    </div>
+  </div>`;
+  updateJudgeRing();
+  $('#judgeYesBtn').onclick = ()=>{ clearInterval(S.judgeTimerId); S.judgeVerdict = true; beep(700,.1,.03); go('answer'); };
+  $('#judgeNoBtn').onclick = ()=>{ clearInterval(S.judgeTimerId); S.judgeVerdict = false; beep(500,.1,.03); go('answer'); };
+  startJudgeTimer();
+}
+
+function updateJudgeRing(){
+  const numEl = $('#judgeTimerNum'); const fg = $('#judgeRingFg');
+  if(!numEl||!fg) return;
+  numEl.textContent = S.judgeTimeLeft;
+  const frac = Math.max(0, S.judgeTimeLeft/S.judgeTotalTime);
+  fg.setAttribute('stroke-dashoffset', ringLen*(1-frac));
+  let color = 'var(--accent)';
+  if(frac<0.5) color='var(--amber)';
+  if(frac<0.2) color='var(--bad)';
+  fg.style.stroke = color;
+  numEl.style.color = color;
+}
+
+function startJudgeTimer(){
+  clearInterval(S.judgeTimerId);
+  S.judgeTimerId = setInterval(()=>{
+    S.judgeTimeLeft--;
+    updateJudgeRing();
+    if(S.judgeTimeLeft<=5 && S.judgeTimeLeft>0) beep(880,.08,.03);
+    if(S.judgeTimeLeft<=0){
+      clearInterval(S.judgeTimerId);
+      beep(220,.4,.06);
+      S.judgeTimedOut = true;
+      go('answer');
+    }
+  },1000);
+}
+
+let pendingContestantCorrect = null;
+let pendingJudgeCorrect = null;
+
+function renderAnswer(){
+  const it = S.currentItem;
+  const participant = currentParticipant().displayName;
+  const judgeName = currentJudgeName();
+  pendingContestantCorrect = null;
+  pendingJudgeCorrect = null;
+  stage.innerHTML = `
+  <div class="screen">
+    <div class="q-body" style="max-height:22vh">${renderQuestionHtml(it)}</div>
+    <div class="ans-body">
+      <div class="ans-title">✅ الإجابة النموذجية</div>
+      ${renderAnswerHtml(it)}
+    </div>
+    ${S.judgeMode ? (S.judgeTimedOut ? `
+    <div class="judge-info">⏰ انتهى وقت <b>${escapeHtml(judgeName)}</b> (${JUDGE_DECISION_TIME} ثانية) قبل أن يقرر — لا يوجد حكم لهذه الجولة.</div>
+    ` : `
+    <div class="judge-info">⚖️ حكم <b>${escapeHtml(judgeName)}</b>: توقّع أنّ الإجابة ${S.judgeVerdict===false? '<b style="color:var(--bad)">❌ خاطئة</b>' : '<b style="color:var(--good)">✅ صحيحة</b>'}</div>
+    `) : ''}
+    <div class="teacher-eval-label">👨‍🏫 هذا التقييم يقوم به معلم المادة فقط</div>
+    <div class="eval-block">
+      <div class="eval-row">
+        <div class="eval-q">١) هل كانت إجابة <b>${escapeHtml(participant)}</b> صحيحة؟</div>
+        <div class="eval-btns">
+          <button class="eval-btn" id="correctBtn">✅ صحيحة</button>
+          <button class="eval-btn" id="wrongBtn">❌ خاطئة</button>
+        </div>
+      </div>
+      ${S.judgeMode && !S.judgeTimedOut ? `
+      <div class="eval-row">
+        <div class="eval-q">٢) هل كان حكم <b>${escapeHtml(judgeName)}</b> صحيحًا؟</div>
+        <div class="eval-btns">
+          <button class="eval-btn" id="judgeCorrectBtn">✅ صحيح</button>
+          <button class="eval-btn" id="judgeWrongBtn">❌ خاطئ</button>
+        </div>
+      </div>
+      ` : ''}
+    </div>
+  </div>`;
+
+  function maybeFinalize(){
+    const needJudge = S.judgeMode && !S.judgeTimedOut;
+    if(pendingContestantCorrect!==null && (!needJudge || pendingJudgeCorrect!==null)){
+      judge(pendingContestantCorrect, pendingJudgeCorrect);
+    }
+  }
+  $('#correctBtn').onclick = ()=>{ playOptionClickSfx(); pendingContestantCorrect=true; $('#correctBtn').classList.add('sel-good'); $('#wrongBtn').classList.remove('sel-bad'); maybeFinalize(); };
+  $('#wrongBtn').onclick = ()=>{ playOptionClickSfx(); pendingContestantCorrect=false; $('#wrongBtn').classList.add('sel-bad'); $('#correctBtn').classList.remove('sel-good'); maybeFinalize(); };
+  const jcb = $('#judgeCorrectBtn'), jwb = $('#judgeWrongBtn');
+  if(jcb) jcb.onclick = ()=>{ playOptionClickSfx(); pendingJudgeCorrect=true; jcb.classList.add('sel-good'); jwb.classList.remove('sel-bad'); maybeFinalize(); };
+  if(jwb) jwb.onclick = ()=>{ playOptionClickSfx(); pendingJudgeCorrect=false; jwb.classList.add('sel-bad'); jcb.classList.remove('sel-good'); maybeFinalize(); };
+}
+
+function judge(correct, judgeCorrect){
+  const cp = currentParticipant();
+  const participant = cp.name; // the raw scoreboard key — never swap this for cp.displayName
+  const marks = itemFullMarks(S.currentItem);
+  const pts = correct ? marks*10 : 0;
+  const rec = scoreRecord(participant);
+  const prevBadge = tamkeenBadge(scoreboard[sectionKey()], participant);
+  rec.points += pts;
+  if(correct) rec.correct++; else rec.wrong++;
+  const title = correct
+    ? GOOD_TITLES[Math.floor(Math.random()*GOOD_TITLES.length)]
+    : BAD_TITLES[Math.floor(Math.random()*BAD_TITLES.length)];
+  rec.lastTitle = title;
+
+  let judgeResult = null;
+  if(S.judgeMode && judgeCorrect!==null && judgeCorrect!==undefined){
+    const judgeName = currentJudgeName();
+    const jPts = judgeCorrect ? 5 : 0;
+    const jrec = scoreRecord(judgeName);
+    jrec.points += jPts;
+    if(judgeCorrect) jrec.correct++; else jrec.wrong++;
+    const jTitle = judgeCorrect
+      ? JUDGE_GOOD_TITLES[Math.floor(Math.random()*JUDGE_GOOD_TITLES.length)]
+      : JUDGE_BAD_TITLES[Math.floor(Math.random()*JUDGE_BAD_TITLES.length)];
+    jrec.lastTitle = jTitle;
+    judgeResult = { name: judgeName, correct: judgeCorrect, pts: jPts, title: jTitle, totalPts: jrec.points };
+  }
+  saveLS('pcomp_scoreboard_v2', scoreboard);
+
+  const bucketNow = scoreboard[sectionKey()];
+  const badge = tamkeenBadge(bucketNow, participant);
+  const promoted = badge.rank > prevBadge.rank;
+  if(judgeResult) judgeResult.badge = tamkeenBadge(bucketNow, judgeResult.name);
+  S._resultData = { correct, participant, participantDisplay: cp.displayName, pts, title, totalPts: rec.points, judge: judgeResult, badge, promoted };
+  go('result');
+  if(correct) { burstConfetti(); beep(660,.12,.05); setTimeout(()=>beep(880,.15,.05),120); }
+  else { beep(160,.25,.05); }
+}
+
+function renderResult(){
+  const r = S._resultData;
+  // questions music stops and ambient background music resumes exactly when results/nicknames appear
+  pauseBgMusic();
+  playAmbientMusic();
+  stage.innerHTML = `
+  <div class="screen result-wrap">
+    <div class="result-emoji">${r.correct?'🎉':'💫'}</div>
+    <div class="result-title">${r.correct?'إجابة صحيحة!':'إجابة غير صحيحة'} — لقب ${escapeHtml(r.participantDisplay||r.participant)} اليوم</div>
+    <div class="result-nickname ${r.correct?'good':'bad'}">${r.title}</div>
+    <div class="result-points">${r.correct? '+'+r.pts+' نقطة 🔥' : '٠ نقطة هذه المرة'}</div>
+    <div class="result-note">${r.correct?'أحسنت! إجمالي رصيدك الآن '+r.totalPts+' نقطة.':'لا بأس، حاول في السؤال القادم — كل عالم فيزياء بدأ بخطأ واحد على الأقل 😉'}</div>
+    ${r.badge ? `<div class="tamkeen-badge ${r.promoted?'up':''}">${r.promoted?'🎉 ترقية جديدة! ':''}${r.badge.icon} مستوى التمكين: <b>${r.badge.name}</b> <span>(${r.totalPts} نقطة)</span></div>` : ''}
+    ${r.judge ? `
+    <div class="judge-result-card ${r.judge.correct?'good':'bad'}">
+      <div class="jr-tag">⚖️ حكم ${escapeHtml(r.judge.name)}</div>
+      <div class="jr-title ${r.judge.correct?'good':'bad'}">${r.judge.title}</div>
+      <div class="jr-pts">${r.judge.correct? '+'+r.judge.pts+' نقطة — حكم دقيق!' : '٠ نقطة — حكم غير مطابق هذه المرة'} · الرصيد: ${r.judge.totalPts}</div>
+      ${r.judge.badge ? `<div class="jr-pts">${r.judge.badge.icon} مستوى التمكين: ${r.judge.badge.name}</div>` : ''}
+    </div>
+    ` : ''}
+    <div class="btn-row" style="margin-top:18px">
+      <button class="big-btn" id="newQBtn">🔁 سؤال جديد</button>
+      <button class="big-btn ghost" id="boardBtn2">🏆 مؤشر التمكين</button>
+    </div>
+  </div>`;
+  $('#newQBtn').onclick = ()=>go('setup');
+  $('#boardBtn2').onclick = ()=>go('board');
+}
+
+let boardFilter = null; // null => follow the currently active شعبة/manual bucket
+
+function renderBoard(){
+  const filter = boardFilter || sectionKey();
+  let rows;
+  if(filter==='_all'){
+    const merged = {};
+    Object.values(scoreboard).forEach(bucket=>{
+      Object.entries(bucket).forEach(([name,rec])=>{
+        if(!merged[name]) merged[name] = {points:0,correct:0,wrong:0,lastTitle:''};
+        merged[name].points += rec.points;
+        merged[name].correct += rec.correct;
+        merged[name].wrong += rec.wrong;
+        merged[name].lastTitle = rec.lastTitle || merged[name].lastTitle;
+      });
+    });
+    rows = Object.entries(merged);
+  } else {
+    rows = Object.entries(scoreboard[filter] || {});
+  }
+  rows.sort((a,b)=>b[1].points-a[1].points);
+
+  // when a single شعبة is shown (not the merged "_manual"/"_all" views, where the same numbered
+  // label can belong to several different sections at once), show each group row with its
+  // physicist name too — display only, the row's real key (r[0]) is untouched.
+  const boardSec = ROSTER_DATA.sections.find(s=>s.id===filter) || null;
+  const boardRowLabel = (name) => boardSec ? groupDisplayLabel(boardSec, name) : name;
+
+  const filterOptions = [
+    {v:'_manual', l:'بدون شعبة (قائمة مخصّصة)'},
+    ...ROSTER_DATA.sections.map(s=>({v:s.id, l:'شعبة '+s.label})),
+    {v:'_all', l:'كل الشعب (مجموع)'}
+  ];
+
+  stage.innerHTML = `
+  <div class="screen">
+    <h2 style="text-align:center">🏆 مؤشر التمكين</h2>
+    <div class="tamkeen-legend">${tamkeenLegendHtml()}</div>
+    <div class="field-row">
+      <select id="boardFilterSel">
+        ${filterOptions.map(o=>`<option value="${o.v}" ${filter===o.v?'selected':''}>${escapeHtml(o.l)}</option>`).join('')}
+      </select>
+    </div>
+    ${rows.length===0? `<div class="empty-note">لا توجد نتائج بعد لهذا العرض.</div>` : `
+    <div style="overflow-x:auto">
+    <table class="board-table">
+      <thead><tr><th></th><th>الاسم</th><th>النقاط</th><th>المستوى</th><th>صحيحة</th><th>خاطئة</th><th>آخر لقب</th></tr></thead>
+      <tbody>
+        ${rows.map((r,i)=>`<tr><td class="rank">${i+1}</td><td>${escapeHtml(boardRowLabel(r[0]))}</td><td>${r[1].points}</td><td>${(b=>b.icon+' '+b.name)((r[1].points>0 && r[1].points===rows[0][1].points) ? TAMKEEN_AMBASSADOR : tamkeenLevel(r[1].points))}</td><td>${r[1].correct}</td><td>${r[1].wrong}</td><td>${escapeHtml(r[1].lastTitle||'—')}</td></tr>`).join('')}
+      </tbody>
+    </table>
+    </div>`}
+    <div class="btn-row">
+      <button class="big-btn ghost" id="backBtn">◀ رجوع</button>
+      ${rows.length? `<button class="big-btn warn" id="resetBoardBtn">🗑 إعادة تصفير هذا العرض</button>`:''}
+    </div>
+  </div>`;
+  $('#boardFilterSel').onchange = e=>{ boardFilter = e.target.value; render(); };
+  $('#backBtn').onclick = ()=>{ playBackSfx(); go(S.currentItem?'setup':'title'); };
+  const rb = $('#resetBoardBtn');
+  if(rb) rb.onclick = ()=>{
+    if(rb.dataset.armed){
+      if(filter==='_all'){ scoreboard = {}; } else { delete scoreboard[filter]; }
+      saveLS('pcomp_scoreboard_v2', scoreboard);
+      render();
+    } else {
+      rb.dataset.armed = '1'; rb.textContent = '⚠️ اضغط مرة أخرى للتأكيد';
+      setTimeout(()=>{ if(rb) { rb.dataset.armed=''; rb.textContent='🗑 إعادة تصفير هذا العرض'; } }, 2500);
+    }
+  };
+}
+
+/* ================= header buttons ================= */
+$('#homeBtn').onclick = ()=>{ playBackSfx(); clearInterval(S.timerId); clearInterval(S.judgeTimerId); pauseBgMusic(); stopWheelSfx(); S.wheelSpinning=false; playAmbientMusic(); go('title'); };
+$('#boardBtn').onclick = ()=>{ playOptionClickSfx(); go('board'); };
+// screens where the "questions" track (bgMusic) is the active track; everywhere else, ambient plays
+const QUESTION_ROUND_SCREENS = ['question','timeup','judgeVerdict','answer'];
+$('#musicBtn').onclick = ()=>{
+  S.mutedMusic = !S.mutedMusic;
+  $('#musicBtn').classList.toggle('muted', S.mutedMusic);
+  $('#musicBtn').title = S.mutedMusic ? 'صوت الخلفية والموسيقى (مكتوم)' : 'صوت الخلفية والموسيقى';
+  saveLS('pcomp_muted_music', S.mutedMusic);
+  if(S.mutedMusic){ pauseBgMusic(); pauseAmbientMusic(); }
+  else if(QUESTION_ROUND_SCREENS.includes(S.screen)){ if(!S.paused) playBgMusic(); }
+  else playAmbientMusic();
+};
+$('#sfxBtn').onclick = ()=>{
+  S.mutedSfx = !S.mutedSfx;
+  $('#sfxBtn').classList.toggle('muted', S.mutedSfx);
+  $('#sfxBtn').title = S.mutedSfx ? 'نغمات الضغط على الأزرار (مكتومة)' : 'نغمات الضغط على الأزرار';
+  saveLS('pcomp_muted_sfx', S.mutedSfx);
+  if(S.mutedSfx) stopWheelSfx();
+};
+S.mutedMusic = loadLS('pcomp_muted_music', false);
+if(S.mutedMusic){ $('#musicBtn').classList.add('muted'); $('#musicBtn').title = 'صوت الخلفية والموسيقى (مكتوم)'; }
+S.mutedSfx = loadLS('pcomp_muted_sfx', false);
+if(S.mutedSfx){ $('#sfxBtn').classList.add('muted'); $('#sfxBtn').title = 'نغمات الضغط على الأزرار (مكتومة)'; }
+migrateLegacyTableLabels(); // carry forward any old "الطاولة N"-keyed scoreboard/rotation data to "المجموعة N"
+loadGroupOverrides(); // apply any previously-locked-in random group assignments before anything reads sec.groups
+reconcileGroupsWithRoster(); // keep those saved groups in line with the current roster.js (moved / left / new students)
+applyRosterChanges(); // one-time: moved students' points + turn pools follow them to their new شعبة
+loadGroupNameOverrides(); // apply/assign each group's fixed physicist display-name before anything reads sec.groups
+S.sectionId = loadLS('pcomp_section_id', null);
+const _initSec = currentSection();
+S.roster = _initSec ? _initSec.students.slice() : loadLS('pcomp_roster_manual', []);
+loadSectionRotationState();
+S.judgeMode = loadLS('pcomp_judgemode', false);
+S.judgeName = loadLS('pcomp_judgename', '');
+
+render();
+
+// ambient background music starts the moment the page loads. Browsers block audio before any user
+// gesture, so the immediate call below will silently fail in most cases — the one-time listener
+// catches the very first click/tap anywhere on the page and retries it then, which reliably works.
+playAmbientMusic();
+function unlockAudioOnce(){
+  if(QUESTION_ROUND_SCREENS.includes(S.screen)){ playBgMusic(); } else { playAmbientMusic(); }
+  document.removeEventListener('click', unlockAudioOnce);
+  document.removeEventListener('touchstart', unlockAudioOnce);
+}
+document.addEventListener('click', unlockAudioOnce);
+document.addEventListener('touchstart', unlockAudioOnce);
+</script>
+
+
+</body></html>
