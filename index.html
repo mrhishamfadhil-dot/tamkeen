@@ -155,6 +155,23 @@ footer.credit .credit-version{font-weight:600;color:var(--text-dim)}
 .atom-spin{transform-origin:200px 200px;animation:spin 80s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 
+.about{background:var(--bg2);padding:clamp(40px,5.5vw,80px) max(16px,6vw)}
+.about-in{max-width:1240px;margin:0 auto;display:grid;gap:clamp(26px,3.4vw,44px)}
+.about-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:14px 56px;align-items:start}
+.about h2{font-size:clamp(34px,3.8vw,50px);color:var(--accent);line-height:1.15}
+.about-lead{margin:0;font-size:clamp(18px,1.6vw,21px);line-height:2;color:var(--text);max-width:46em}
+.about-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--panel-line);border-block:1px solid var(--panel-line)}
+.about-stats div{background:var(--bg2);padding:18px 22px;display:flex;flex-direction:column;gap:4px}
+.about-stats b{font-size:clamp(38px,4.4vw,60px);font-weight:700;line-height:1.05;color:var(--accent);font-variant-numeric:tabular-nums}
+.about-stats span{font-size:15px;color:var(--text-dim);line-height:1.6}
+.about-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.feat{background:var(--panel);border-radius:18px;padding:24px;display:flex;flex-direction:column;gap:10px}
+.feat .fi{width:50px;height:50px;border-radius:14px;background:var(--accent-dim);color:var(--accent);display:flex;align-items:center;justify-content:center}
+.feat .fi .i{width:26px;height:26px}
+.feat h3{font-family:var(--ui);font-size:19px;font-weight:700;color:var(--text)}
+.feat p{margin:0;font-size:16px;line-height:1.85;color:var(--text-dim)}
+@media (max-width:900px){.about-head{grid-template-columns:minmax(0,1fr)}.about-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.about-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.about-grid{grid-template-columns:minmax(0,1fr)}.feat{padding:20px}}
 .credit-block{
   display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:18px 28px;
   padding:clamp(22px,3vw,40px) max(16px,6vw);background:var(--bg);
@@ -560,6 +577,57 @@ function openSiteQr(){
 function closeSiteQr(){
   const m = document.getElementById('qrModal'); if(!m) return;
   m.hidden = true; if(qrLastFocus && qrLastFocus.focus) qrLastFocus.focus();
+}
+
+/* ================= "about Tamkeen" section on the title screen ================= */
+// figures are counted from the question bank itself, so they stay true if the bank grows
+function bankStats(){
+  let total = 0; const exams = new Set(); const years = [];
+  Object.values(COMPETE_DATA.EXAM_BY_LESSON || {}).forEach(arr=>(arr||[]).forEach(it=>{
+    total++;
+    const s = String(it.src || '');
+    if(s.startsWith('امتحان')){ exams.add(s); const m = s.match(/(\d{4})/); if(m) years.push(+m[1]); }
+  }));
+  return {
+    total, exams: exams.size,
+    y0: years.length ? Math.min(...years) : null, y1: years.length ? Math.max(...years) : null,
+    units: (COMPETE_DATA.UNITS || []).length, lessons: (COMPETE_DATA.LESSON_META || []).length
+  };
+}
+function aboutSectionHtml(){
+  const st = bankStats();
+  const span = (st.y0 && st.y1) ? (st.y0 === st.y1 ? `لعام ${st.y0}` : `من ${st.y0} إلى ${st.y1}`) : '';
+  const featSpan = (st.y0 && st.y1) ? (st.y0 === st.y1 ? ` لعام ${st.y0}` : ` للأعوام من ${st.y0} إلى ${st.y1}`) : '';
+  const examWord = st.exams <= 10 ? 'اختبارات نهائية رسمية' : 'اختبارًا نهائيًا رسميًا';
+  const stats = [
+    [st.total, 'إجمالي الأسئلة'],
+    [st.exams, examWord + (span ? ' ' + span : '')],
+    [st.units, 'وحدة دراسية'],
+    [st.lessons, 'درسًا']
+  ];
+  const feats = [
+    ['book', 'أسئلة موثوقة', `من الاختبارات النهائية الرسمية${featSpan}، ومن كتابَي الطالب والنشاط، مرتّبةً حسب الوحدات والدروس؛ ويختار المعلّم النطاق والمصدر بنفسه.`],
+    ['wheel', 'اختيار عادل', 'عجلة دوّارة تختار المجموعة أو الطالب عشوائيًا، فلكلّ طالب فرصته في أن يُسأل ويُجيب.'],
+    ['clock', 'وقت يناسب السؤال', 'لكلّ سؤال مؤقّت بحسب درجته: دقيقة ونصف لسؤال الدرجة الواحدة، وحتى خمس دقائق للأسئلة الأطول.'],
+    ['trophy', 'مستويات التمكين', 'عشر نقاط عن كلّ درجة صحيحة، يرتقي بها الطالب من «في الطريق إلى التمكين» إلى «متمكّن» ثم «متمكّن متميّز»، ويحمل صاحب الصدارة في شعبته لقب «سفير تمكين».'],
+    ['scale', 'المحكم الصغير', 'طالب يُختار حكمًا، فيقرّر خلال خمس عشرة ثانية صحّة الإجابة قبل ظهور الإجابة النموذجية، ويكسب خمس نقاط إذا أيّد المعلّم حكمه.'],
+    ['qr', 'في الفصل وعلى الهاتف', 'تُعرض على جهاز العرض في الفصل، وتعمل على الحاسوب والهاتف دون تثبيت أو تسجيل دخول؛ ويكفي تصوير الباركود للدخول إليها.']
+  ];
+  return `
+    <section class="about" aria-labelledby="aboutTitle">
+      <div class="about-in">
+        <div class="about-head">
+          <h2 id="aboutTitle">عن «تمكين»</h2>
+          <p class="about-lead">«تمكين» مسابقة صفّية في الفيزياء للصف العاشر، تجمع متعة التحدّي وجدّية الاستعداد للاختبار. أسئلتها مأخوذة من الاختبارات النهائية الرسمية ومن كتابَي الطالب والنشاط، فيتدرّب الطالب على ما سيواجهه فعلًا، في جوٍّ من التنافس الشريف بين زملائه داخل الفصل.</p>
+        </div>
+        <div class="about-stats">
+          ${stats.map(([n, l])=>`<div><b>${n}</b><span>${l}</span></div>`).join('')}
+        </div>
+        <div class="about-grid">
+          ${feats.map(([i, t, d])=>`<div class="feat"><span class="fi">${ic(i)}</span><h3>${t}</h3><p>${d}</p></div>`).join('')}
+        </div>
+      </div>
+    </section>`;
 }
 
 /* ================= state ================= */
@@ -1264,6 +1332,7 @@ function renderTitle(){
       </div>
       <div class="hero-art" aria-hidden="true"><svg viewBox="0 0 400 400" role="img" aria-label="رسم ذرّة"><circle cx="200" cy="200" r="186" fill="#ffffff" opacity=".06"/><circle cx="200" cy="200" r="120" fill="#ffffff" opacity=".05"/><g class="atom-spin"><g fill="none" stroke="#ffffff" stroke-opacity=".6" stroke-width="3"><ellipse cx="200" cy="200" rx="170" ry="62" transform="rotate(0 200 200)"/><ellipse cx="200" cy="200" rx="170" ry="62" transform="rotate(60 200 200)"/><ellipse cx="200" cy="200" rx="170" ry="62" transform="rotate(-60 200 200)"/></g><circle cx="40.3" cy="178.8" r="12" fill="#ffc21a"/><circle cx="36.8" cy="175.3" r="4" fill="#fff3c4"/><circle cx="178.6" cy="279.5" r="12" fill="#ffc21a"/><circle cx="175.1" cy="276.0" r="4" fill="#fff3c4"/><circle cx="120.5" cy="221.2" r="12" fill="#ffc21a"/><circle cx="117.0" cy="217.7" r="4" fill="#fff3c4"/></g><circle cx="181.8" cy="189.5" r="16" fill="#c9d4ff"/><circle cx="180.3" cy="188.0" r="14.5" fill="#ffffff"/><circle cx="176.8" cy="184.5" r="4.5" fill="#fff" opacity=".55"/><circle cx="200.0" cy="179.0" r="16" fill="#d8420d"/><circle cx="198.5" cy="177.5" r="14.5" fill="#ff5b1f"/><circle cx="195.0" cy="174.0" r="4.5" fill="#fff" opacity=".55"/><circle cx="218.2" cy="189.5" r="16" fill="#c9d4ff"/><circle cx="216.7" cy="188.0" r="14.5" fill="#ffffff"/><circle cx="213.2" cy="184.5" r="4.5" fill="#fff" opacity=".55"/><circle cx="200.0" cy="200.0" r="16" fill="#d8420d"/><circle cx="198.5" cy="198.5" r="14.5" fill="#ff5b1f"/><circle cx="195.0" cy="195.0" r="4.5" fill="#fff" opacity=".55"/><circle cx="181.8" cy="210.5" r="16" fill="#d8420d"/><circle cx="180.3" cy="209.0" r="14.5" fill="#ff5b1f"/><circle cx="176.8" cy="205.5" r="4.5" fill="#fff" opacity=".55"/><circle cx="200.0" cy="221.0" r="16" fill="#c9d4ff"/><circle cx="198.5" cy="219.5" r="14.5" fill="#ffffff"/><circle cx="195.0" cy="216.0" r="4.5" fill="#fff" opacity=".55"/><circle cx="218.2" cy="210.5" r="16" fill="#d8420d"/><circle cx="216.7" cy="209.0" r="14.5" fill="#ff5b1f"/><circle cx="213.2" cy="205.5" r="4.5" fill="#fff" opacity=".55"/></svg></div>
     </section>
+    ${aboutSectionHtml()}
     <section class="credit-block">
       <div class="credit-insta">
         <a class="insta-qr" href="${INSTAGRAM_URL}" target="_blank" rel="noopener" title="اضغط أو امسح للمتابعة على إنستغرام">
