@@ -8,7 +8,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Reem+Kufi:wght@500;600;700&family=Cairo:wght@600;800;900&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Reem+Kufi:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
   color-scheme:light;
@@ -1198,16 +1198,18 @@ function fittedFontPx(ctx, text, maxWidth, basePx, fontTemplate){
   return size;
 }
 async function ensureCanvasFontsReady(){
-  // best-effort only: if the Cairo/Tajawal font files are slow or fail to load (flaky network, blocked
+  // best-effort only: if the Reem Kufi / IBM Plex Sans Arabic font files are slow or fail to load (flaky network, blocked
   // request), we must not hang the download button forever — fall back to the default sans-serif
   // after a short timeout rather than wait indefinitely.
   try{
     if(document.fonts){
+      const sample = 'تمكين نتنافس لنتمكّن المجموعة طلبة شعبة 0123456789';
       const loads = Promise.allSettled([
-        document.fonts.load('800 46px Cairo'),
-        document.fonts.load('700 26px Tajawal'),
-        document.fonts.load('600 26px Tajawal'),
-        document.fonts.load('500 26px Tajawal'),
+        document.fonts.load('700 120px "Reem Kufi"', sample),
+        document.fonts.load('600 40px "Reem Kufi"', sample),
+        document.fonts.load('700 30px "IBM Plex Sans Arabic"', sample),
+        document.fonts.load('600 30px "IBM Plex Sans Arabic"', sample),
+        document.fonts.load('500 26px "IBM Plex Sans Arabic"', sample),
       ]).then(()=>document.fonts.ready).catch(()=>{});
       const timeout = new Promise(res=>setTimeout(res, 2500));
       await Promise.race([loads, timeout]);
@@ -1252,7 +1254,8 @@ function buildPdfSinglePageJpeg(jpegBytes, pxW, pxH){
   return out;
 }
 // renders شعبة sec's group cards (number + physicist name + numbered member list) to a high-res
-// canvas — same content as the on-screen seating cards — then packages it as a one-page PDF Blob.
+// canvas in the site's own look (cobalt band, Reem Kufi wordmark, atom, tinted cards) — same content
+// as the on-screen seating cards — then packages it as a one-page PDF Blob.
 async function buildSeatingPdfBlob(sec){
   await ensureCanvasFontsReady();
   const W = 1600, H = 2263; // ~A4 portrait proportions at high resolution for crisp print
@@ -1261,83 +1264,152 @@ async function buildSeatingPdfBlob(sec){
   const ctx = canvas.getContext('2d');
   ctx.direction = 'rtl';
   ctx.textBaseline = 'alphabetic';
+  const C = {band:'#1d44d6', tint:'#eef2ff', ink:'#0c1024', dim:'#4a5272', faint:'#767d98', hot:'#ff5b1f', sun:'#ffc21a', amber:'#c23d0a', line:'#d3dbf5'};
+  const DISPLAY = '"Reem Kufi", "IBM Plex Sans Arabic", sans-serif';
+  const UI = '"IBM Plex Sans Arabic", Tahoma, sans-serif';
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(0,0,W,H);
 
-  const marginX = 70, marginTop = 70;
-  let y = marginTop;
-  ctx.textAlign = 'center';
-  ctx.fillStyle = '#0b1030';
-  ctx.font = '800 32px Cairo, Tajawal, sans-serif';
-  ctx.fillStyle = '#0b7d6e';
-  ctx.fillText('تمكين: نتنافس لنتمكّن', W/2, y+32);
-  y += 52;
-  ctx.fillStyle = '#0b1030';
-  ctx.font = '800 46px Cairo, Tajawal, sans-serif';
-  ctx.fillText('🪑 توزيع الطلبة على المجموعات', W/2, y+46);
-  y += 68;
-  ctx.font = '600 28px Tajawal, sans-serif';
-  ctx.fillStyle = '#3b4160';
-  ctx.fillText(`شعبة ${sec.label} — ${sec.students.length} طالبًا`, W/2, y+28);
-  y += 48;
-  ctx.strokeStyle = '#d8dbe8';
-  ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.moveTo(marginX,y); ctx.lineTo(W-marginX,y); ctx.stroke();
-  y += 38;
-
-  const headerBottom = y;
+  const marginX = 80;
   const contentLeft = marginX, contentRight = W - marginX;
-  const contentWidth = contentRight - contentLeft;
-  const colGap = 30;
-  const colWidth = (contentWidth - colGap) / 2;
-  const rowGap = 26;
-  const cardPad = 28;
-  const titleLineH = 42;
-  const memberLineH = 36;
 
+  // --- cobalt band with graph-paper grid ---
+  const bandH = 290;
+  ctx.fillStyle = C.band; ctx.fillRect(0,0,W,bandH);
+  ctx.strokeStyle = 'rgba(255,255,255,.08)'; ctx.lineWidth = 1.5;
+  for(let gx=0; gx<=W; gx+=44){ ctx.beginPath(); ctx.moveTo(gx,0); ctx.lineTo(gx,bandH); ctx.stroke(); }
+  for(let gy=0; gy<=bandH; gy+=44){ ctx.beginPath(); ctx.moveTo(0,gy); ctx.lineTo(W,gy); ctx.stroke(); }
+
+  // atom (same drawing as the title screen) on the band's left side
+  const ax = contentLeft + 120, ay = bandH/2 + 4, R = 112;
+  ctx.fillStyle = 'rgba(255,255,255,.07)'; ctx.beginPath(); ctx.arc(ax, ay, R+16, 0, Math.PI*2); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineWidth = 3.5;
+  [0, 60, -60].forEach(deg=>{ ctx.beginPath(); ctx.ellipse(ax, ay, R, R*0.365, deg*Math.PI/180, 0, Math.PI*2); ctx.stroke(); });
+  [[0,200],[60,70],[-60,-110]].forEach(([rot,phi])=>{
+    const r = rot*Math.PI/180, f = phi*Math.PI/180;
+    const ex = R*Math.cos(f), ey = R*0.365*Math.sin(f);
+    const x = ax + ex*Math.cos(r) - ey*Math.sin(r), y = ay + ex*Math.sin(r) + ey*Math.cos(r);
+    ctx.fillStyle = C.sun; ctx.beginPath(); ctx.arc(x, y, 9, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#fff3c4'; ctx.beginPath(); ctx.arc(x-2.5, y-2.5, 3, 0, Math.PI*2); ctx.fill();
+  });
+  const nuc = [[0,0]].concat([210,270,330,30,90,150].map(d=>[14*Math.cos(d*Math.PI/180), 14*Math.sin(d*Math.PI/180)]));
+  [1,2,3,0,6,5,4].forEach(i=>{
+    const [dx,dy] = nuc[i], x = ax+dx, y = ay+dy, proton = i%2===0;
+    ctx.fillStyle = proton ? '#d8420d' : '#c9d4ff'; ctx.beginPath(); ctx.arc(x, y, 11, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = proton ? C.hot : '#ffffff'; ctx.beginPath(); ctx.arc(x-1, y-1, 10, 0, Math.PI*2); ctx.fill();
+  });
+
+  // kicker, wordmark, wave, tagline (right side, RTL)
+  ctx.textAlign = 'right';
+  ctx.fillStyle = 'rgba(255,255,255,.88)';
+  ctx.font = `600 27px ${UI}`;
+  ctx.fillText('مسابقة الفيزياء · الصف العاشر · الفصل الدراسي الأول', contentRight, 78);
+  ctx.fillStyle = '#ffffff';
+  ctx.font = `700 124px ${DISPLAY}`;
+  ctx.fillText('تمكين', contentRight, 196);
+  const wmW = ctx.measureText('تمكين').width;
+  ctx.strokeStyle = C.hot; ctx.lineWidth = 7; ctx.lineCap = 'round';
+  ctx.beginPath();
+  const waveY = 236, waveL = contentRight - wmW;
+  for(let x = contentRight; x >= waveL; x -= 2){
+    const y = waveY + 8*Math.sin((contentRight - x)/wmW * Math.PI*2*3.5);
+    if(x===contentRight) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+  }
+  ctx.stroke();
+  ctx.fillStyle = C.sun;
+  ctx.font = `600 46px ${DISPLAY}`;
+  ctx.fillText('نتنافس لنتمكّن', contentRight - wmW - 34, 196);
+
+  // --- page title ---
+  let y = bandH + 92;
+  ctx.fillStyle = C.ink;
+  ctx.font = `700 54px ${UI}`;
+  ctx.fillText('توزيع الطلبة على المجموعات', contentRight, y);
+  y += 54;
+  ctx.fillStyle = C.dim;
+  ctx.font = `600 31px ${UI}`;
+  ctx.fillText(`شعبة ${sec.label} — ${sec.students.length} طالبًا — ${sec.groups.length} مجموعات`, contentRight, y);
+  y += 44;
+  const headerBottom = y;
+
+  // --- footer ---
+  const footerH = 96;
+  ctx.strokeStyle = C.line; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(contentLeft, H-footerH+20); ctx.lineTo(contentRight, H-footerH+20); ctx.stroke();
+  ctx.textAlign = 'center';
+  ctx.fillStyle = C.faint;
+  ctx.font = `500 23px ${UI}`;
+  ctx.fillText('© جميع الحقوق محفوظة للأستاذ هشام فاضل السعيدي — «تمكين: نتنافس لنتمكّن»', W/2, H-footerH+64);
+
+  // --- group cards ---
+  const contentWidth = contentRight - contentLeft;
+  const colGap = 32;
+  const colWidth = (contentWidth - colGap) / 2;
+  const rowGap = 30, cardPad = 32, stripH = 12, titleLineH = 54, memberLineH = 50;
   const maxMembers = Math.max(1, ...sec.groups.map(g=>g.members.length));
-  const cardHeight = cardPad*2 + titleLineH + 14 + maxMembers*memberLineH;
+  const cardHeight = stripH + cardPad*2 + titleLineH + 14 + maxMembers*memberLineH;
   const rows = Math.ceil(sec.groups.length/2);
   const gridHeight = rows*cardHeight + (rows-1)*rowGap;
-  const availableHeight = H - headerBottom - marginTop;
-  const scale = gridHeight > availableHeight ? Math.max(0.55, availableHeight/gridHeight) : 1;
-
-  const sCardHeight = cardHeight*scale, sRowGap = rowGap*scale, sCardPad = cardPad*scale, sTitleLineH = titleLineH*scale, sMemberLineH = memberLineH*scale;
-  const titleBasePx = 30*scale, badgeBasePx = 22*scale, memberBasePx = 24*scale;
+  const availableHeight = H - headerBottom - footerH - 24;
+  const scale = gridHeight > availableHeight ? Math.max(0.5, availableHeight/gridHeight) : 1;
+  const sCardH = cardHeight*scale, sRowGap = rowGap*scale, sPad = cardPad*scale, sStrip = stripH*scale,
+        sTitleLineH = titleLineH*scale, sMemberLineH = memberLineH*scale;
+  const titleBasePx = 34*scale, pillPx = 22*scale, memberBasePx = 27*scale, badgeR = 18*scale;
 
   sec.groups.forEach((g,i)=>{
     const col = i%2, row = Math.floor(i/2);
     const cardX = (col===0) ? (contentRight-colWidth) : contentLeft;
-    const cardY = headerBottom + row*(sCardHeight+sRowGap);
+    const cardY = headerBottom + row*(sCardH+sRowGap);
+    const right = cardX + colWidth - sPad;
 
-    ctx.strokeStyle = '#0b1030';
-    ctx.lineWidth = 2.5;
-    drawRoundedRectPath(ctx, cardX, cardY, colWidth, sCardHeight, 14);
-    ctx.stroke();
+    // card body + cobalt top strip (clipped to the rounded card)
+    ctx.save();
+    drawRoundedRectPath(ctx, cardX, cardY, colWidth, sCardH, 22*scale);
+    ctx.fillStyle = C.tint; ctx.fill();
+    ctx.clip();
+    ctx.fillStyle = C.band; ctx.fillRect(cardX, cardY, colWidth, sStrip);
+    ctx.restore();
 
-    const titleText = g.label + (g.physName ? '  —  '+g.physName : '');
-    const availTitleW = colWidth - sCardPad*2 - 140*scale; // leave room for the count badge on the left
-    const titlePx = fittedFontPx(ctx, titleText, availTitleW, titleBasePx, s=>`800 ${s}px Cairo, sans-serif`);
+    // count pill (left)
+    const pillText = `${g.members.length} طلبة`;
+    ctx.font = `700 ${pillPx}px ${UI}`;
+    const pillW = ctx.measureText(pillText).width + 30*scale, pillH = pillPx + 18*scale;
+    const pillX = cardX + sPad, pillY = cardY + sStrip + sPad + (sTitleLineH - pillH)/2 - 6*scale;
+    drawRoundedRectPath(ctx, pillX, pillY, pillW, pillH, pillH/2);
+    ctx.fillStyle = '#ffffff'; ctx.fill();
+    ctx.fillStyle = C.band; ctx.textAlign = 'center';
+    ctx.fillText(pillText, pillX + pillW/2, pillY + pillH/2 + pillPx*0.36);
+
+    // title: group label (ink) + physicist name (amber), right-aligned
+    const phys = g.physName ? '— ' + g.physName : '';
+    const availTitleW = colWidth - sPad*2 - pillW - 20*scale;
+    let tPx = titleBasePx, lw, pw;
+    for(;;){
+      ctx.font = `700 ${tPx}px ${DISPLAY}`; lw = ctx.measureText(g.label).width;
+      ctx.font = `600 ${tPx}px ${DISPLAY}`; pw = phys ? ctx.measureText(phys).width + 12*scale : 0;
+      if(lw + pw <= availTitleW || tPx <= 12) break;
+      tPx -= 1;
+    }
+    const titleBase = cardY + sStrip + sPad + tPx*0.95;
     ctx.textAlign = 'right';
-    ctx.fillStyle = '#0b7d6e';
-    ctx.font = `800 ${titlePx}px Cairo, sans-serif`;
-    ctx.fillText(titleText, cardX+colWidth-sCardPad, cardY+sCardPad+titlePx*0.78);
+    ctx.fillStyle = C.ink; ctx.font = `700 ${tPx}px ${DISPLAY}`;
+    ctx.fillText(g.label, right, titleBase);
+    if(phys){ ctx.fillStyle = C.amber; ctx.font = `600 ${tPx}px ${DISPLAY}`; ctx.fillText(phys, right - lw - 12*scale, titleBase); }
 
-    ctx.textAlign = 'left';
-    ctx.fillStyle = '#555c7a';
-    ctx.font = `700 ${badgeBasePx}px Tajawal, sans-serif`;
-    ctx.fillText(`${g.members.length} طلبة`, cardX+sCardPad, cardY+sCardPad+badgeBasePx*0.78);
-
+    // members: white number badge + name
     const numbered = g.members.map(m=>({name:m, num: sec.students.indexOf(m)+1})).sort((a,b)=>a.num-b.num);
-    const availMemberW = colWidth - sCardPad*2;
-    let my = cardY + sCardPad + sTitleLineH + 12*scale + memberBasePx*0.8;
-    numbered.forEach(s=>{
-      const line = `⭐ (${s.num}) ${s.name}`;
-      const px = fittedFontPx(ctx, line, availMemberW, memberBasePx, sz=>`500 ${sz}px Tajawal, sans-serif`);
-      ctx.textAlign = 'right';
-      ctx.fillStyle = '#1a1a2e';
-      ctx.font = `500 ${px}px Tajawal, sans-serif`;
-      ctx.fillText(line, cardX+colWidth-sCardPad, my);
+    let my = cardY + sStrip + sPad + sTitleLineH + 14*scale;
+    const nameRight = right - badgeR*2 - 14*scale;
+    const availNameW = nameRight - (cardX + sPad);
+    numbered.forEach(st=>{
+      const cy = my + sMemberLineH/2;
+      ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(right - badgeR, cy, badgeR, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = C.band; ctx.textAlign = 'center';
+      ctx.font = `700 ${Math.round(badgeR*0.95)}px ${UI}`;
+      ctx.fillText(String(st.num), right - badgeR, cy + badgeR*0.34);
+      const px = fittedFontPx(ctx, st.name, availNameW, memberBasePx, sz=>`500 ${sz}px ${UI}`);
+      ctx.textAlign = 'right'; ctx.fillStyle = C.ink; ctx.font = `500 ${px}px ${UI}`;
+      ctx.fillText(st.name, nameRight, cy + px*0.36);
       my += sMemberLineH;
     });
   });
@@ -1360,13 +1432,6 @@ function renderSeating(){
         <option value="">اختر الشعبة...</option>
         ${sections.map(s=>`<option value="${s.id}" ${S.seatSectionId===s.id?'selected':''}>${escapeHtml(s.label)} (${s.students.length} طالبًا)</option>`).join('')}
       </select>
-    </div>
-    <div class="field-row no-print" style="align-items:center">
-      <button class="small-btn" id="exportGroupsBtn">${ic('copy')} نسخ أسماء المجموعات والتوزيع لكل الشعب (لإرسالها إلى Claude)</button>
-      <div id="exportGroupsBox" hidden style="width:100%;display:flex;flex-direction:column;gap:6px">
-        <div class="section-hint" id="exportGroupsMsg"></div>
-        <textarea id="exportGroupsTA" rows="6" readonly dir="rtl" style="font-size:12px"></textarea>
-      </div>
     </div>
     ${sec ? `
     <div class="print-header">تمكين: نتنافس لنتمكّن — توزيع الطلبة على المجموعات — شعبة ${escapeHtml(sec.label)} (${sec.students.length} طالبًا)</div>
