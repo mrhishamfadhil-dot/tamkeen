@@ -148,11 +148,11 @@ footer.credit .credit-version{font-weight:600;color:var(--text-dim)}
 @keyframes spin{to{transform:rotate(360deg)}}
 
 .credit-block{
-  display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:18px 28px;
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:18px 28px;
   padding:clamp(22px,3vw,40px) max(16px,6vw);background:var(--bg);
 }
 .credit-insta{grid-row:span 3;display:flex;align-items:center;gap:16px}
-.credit-name{font-weight:700;font-size:clamp(22px,2.4vw,32px);line-height:1.3}
+.credit-name{font-weight:700;font-size:clamp(21px,2.1vw,30px);line-height:1.3}
 .credit-pills{display:flex;gap:8px;flex-wrap:wrap}
 .pill{font-size:15px;font-weight:600;padding:5px 14px;border-radius:999px;background:var(--bg2);color:var(--text-dim)}
 .pill.b{color:var(--accent)}
@@ -164,6 +164,25 @@ footer.credit .credit-version{font-weight:600;color:var(--text-dim)}
 .insta-handle{font-weight:700;font-size:21px;color:var(--accent);text-decoration:none}
 .insta-handle:hover{text-decoration:underline}
 .credit-copyright{font-size:14px;color:var(--text-faint);line-height:1.8}
+.site-qr-btn{grid-column:3;grid-row:1 / span 3;display:flex;align-items:center;gap:16px;text-align:start;background:var(--bg2);color:var(--text);border:2px solid transparent;border-radius:18px;padding:14px 20px 14px 14px;transition:border-color .15s,transform .15s}
+.site-qr-btn:hover{border-color:var(--accent)}
+.site-qr-btn:active{transform:translateY(1px)}
+.sq-mini{display:block;width:92px;height:92px;flex:none;background:#fff;border-radius:10px;padding:4px;border:1px solid var(--panel-line)}
+.sq-mini svg{display:block;width:100%;height:100%}
+.sq-text{display:flex;flex-direction:column;gap:4px;max-width:12.5em}
+.sq-text b{display:flex;align-items:center;gap:8px;font-size:19px;color:var(--accent)}
+.sq-text span{font-size:14px;color:var(--text-dim);line-height:1.6}
+.qr-modal{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(8,12,32,.74)}
+.qr-sheet{position:relative;background:#fff;color:#0c1024;border-radius:24px;padding:26px clamp(18px,3vw,36px) 22px;display:flex;flex-direction:column;align-items:center;gap:10px;max-width:100%;max-height:100%;overflow:auto;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.35);border-top:10px solid #1d44d6}
+.qr-sheet h2{font-size:clamp(26px,3vw,38px);color:#1d44d6}
+.qr-sheet p{margin:0;font-size:17px;color:#4a5272}
+.qr-big svg{display:block;width:min(62vh,84vw);height:auto;margin:6px 0}
+.qr-url{font-weight:700;font-size:18px;color:#0c1024;user-select:all;overflow-wrap:anywhere}
+.qr-sheet .small-btn{background:#fff;color:#0c1024;border-color:#d3dbf5}
+.qr-sheet .small-btn:hover{border-color:#1d44d6;color:#1d44d6}
+.qr-close{position:absolute;top:12px;inset-inline-end:12px;width:44px;height:44px;border-radius:50%;background:#eef2ff;color:#0c1024;display:flex;align-items:center;justify-content:center}
+.qr-close:hover{background:#e2e8ff}
+.qr-close .i{width:22px;height:22px}
 
 /* ---------- buttons ---------- */
 .big-btn{
@@ -428,6 +447,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
   .title-btn-row .big-btn{flex:1 1 100%}
   .credit-block{grid-template-columns:minmax(0,1fr)}
   .credit-insta{grid-row:auto;order:5}
+  .site-qr-btn{grid-column:auto;grid-row:auto;order:4}
   .stage{gap:16px}
   .screen{gap:16px}
   .big-btn{width:100%;margin-top:14px}
@@ -486,8 +506,42 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
 <script src="roster.js"></script>
 <script>
 /* ================= icons ================= */
-const ICONS = {"music": "<path d=\"M9 18V5l11-2v13\"/><circle cx=\"6\" cy=\"18\" r=\"3\"/><circle cx=\"17\" cy=\"16\" r=\"3\"/>", "bell": "<path d=\"M6 9a6 6 0 0 1 12 0c0 6 2.5 8 2.5 8h-17S6 15 6 9z\"/><path d=\"M10 20.5a2.2 2.2 0 0 0 4 0\"/>", "trophy": "<path d=\"M7 4h10v5a5 5 0 0 1-10 0z\"/><path d=\"M17 6h3v1.5A3.5 3.5 0 0 1 16.6 11M7 6H4v1.5A3.5 3.5 0 0 0 7.4 11\"/><path d=\"M12 14v4M8 21h8M9.5 18h5\"/>", "home": "<path d=\"M3 10.5 12 3l9 7.5\"/><path d=\"M5.5 9v12h13V9\"/><path d=\"M10 21v-6h4v6\"/>", "dice": "<rect x=\"3.5\" y=\"3.5\" width=\"17\" height=\"17\" rx=\"3.5\"/><circle cx=\"8.5\" cy=\"8.5\" r=\"1.2\" fill=\"currentColor\"/><circle cx=\"12\" cy=\"12\" r=\"1.2\" fill=\"currentColor\"/><circle cx=\"15.5\" cy=\"15.5\" r=\"1.2\" fill=\"currentColor\"/>", "user": "<circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21a8 8 0 0 1 16 0\"/>", "users": "<circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20a6.5 6.5 0 0 1 13 0\"/><path d=\"M15.5 4.6a3.5 3.5 0 0 1 0 6.8M17.5 13.6A6.5 6.5 0 0 1 21.5 20\"/>", "check": "<path d=\"M4.5 12.5l5 5L19.5 7\"/>", "x": "<path d=\"M6 6l12 12M18 6 6 18\"/>", "clock": "<circle cx=\"12\" cy=\"13\" r=\"8\"/><path d=\"M12 9v4.5l3 2M9.5 2.5h5\"/>", "scale": "<path d=\"M12 3v17M7.5 20.5h9M4 7h16\"/><path d=\"M6.5 7 3.5 14a3 3 0 0 0 6 0zM17.5 7l-3 7a3 3 0 0 0 6 0z\"/>", "play": "<path d=\"M7 4.5v15l12-7.5z\" fill=\"currentColor\"/>", "pause": "<path d=\"M8.5 5v14M15.5 5v14\"/>", "plus": "<path d=\"M12 5v14M5 12h14\"/>", "refresh": "<path d=\"M20 11.5A8 8 0 0 0 5.6 7.2L3.5 9.5\"/><path d=\"M3.5 4.5v5h5\"/><path d=\"M4 12.5a8 8 0 0 0 14.4 4.3l2.1-2.3\"/><path d=\"M20.5 19.5v-5h-5\"/>", "stop": "<rect x=\"6\" y=\"6\" width=\"12\" height=\"12\" rx=\"2\"/>", "download": "<path d=\"M12 3.5v11M7 10l5 5 5-5M4.5 20h15\"/>", "copy": "<rect x=\"8.5\" y=\"8.5\" width=\"12\" height=\"12\" rx=\"2\"/><path d=\"M15.5 8.5V5.5a2 2 0 0 0-2-2h-8a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3\"/>", "back": "<path d=\"M4.5 12h15M13.5 6l6 6-6 6\"/>", "fwd": "<path d=\"M19.5 12h-15M10.5 6l-6 6 6 6\"/>", "trash": "<path d=\"M4 7h16M9.5 7V4h5v3M6 7l1 13.5h10L18 7\"/>", "save": "<path d=\"M5 3.5h11l3.5 3.5v13.5H5z\"/><path d=\"M8 3.5V8h7V3.5M8 20.5V14h8.5v6.5\"/>", "wheel": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4\"/>", "book": "<path d=\"M12 6.5C10 4.8 7 4.5 3.5 5v13.5c3.5-.5 6.5-.2 8.5 1.5 2-1.7 5-2 8.5-1.5V5c-3.5-.5-6.5-.2-8.5 1.5zM12 6.5V20\"/>", "camera": "<rect x=\"3.5\" y=\"3.5\" width=\"17\" height=\"17\" rx=\"5\"/><circle cx=\"12\" cy=\"12\" r=\"4\"/><circle cx=\"17\" cy=\"7\" r=\"1\" fill=\"currentColor\"/>"};
+const ICONS = {"music": "<path d=\"M9 18V5l11-2v13\"/><circle cx=\"6\" cy=\"18\" r=\"3\"/><circle cx=\"17\" cy=\"16\" r=\"3\"/>", "bell": "<path d=\"M6 9a6 6 0 0 1 12 0c0 6 2.5 8 2.5 8h-17S6 15 6 9z\"/><path d=\"M10 20.5a2.2 2.2 0 0 0 4 0\"/>", "trophy": "<path d=\"M7 4h10v5a5 5 0 0 1-10 0z\"/><path d=\"M17 6h3v1.5A3.5 3.5 0 0 1 16.6 11M7 6H4v1.5A3.5 3.5 0 0 0 7.4 11\"/><path d=\"M12 14v4M8 21h8M9.5 18h5\"/>", "home": "<path d=\"M3 10.5 12 3l9 7.5\"/><path d=\"M5.5 9v12h13V9\"/><path d=\"M10 21v-6h4v6\"/>", "dice": "<rect x=\"3.5\" y=\"3.5\" width=\"17\" height=\"17\" rx=\"3.5\"/><circle cx=\"8.5\" cy=\"8.5\" r=\"1.2\" fill=\"currentColor\"/><circle cx=\"12\" cy=\"12\" r=\"1.2\" fill=\"currentColor\"/><circle cx=\"15.5\" cy=\"15.5\" r=\"1.2\" fill=\"currentColor\"/>", "user": "<circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21a8 8 0 0 1 16 0\"/>", "users": "<circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20a6.5 6.5 0 0 1 13 0\"/><path d=\"M15.5 4.6a3.5 3.5 0 0 1 0 6.8M17.5 13.6A6.5 6.5 0 0 1 21.5 20\"/>", "check": "<path d=\"M4.5 12.5l5 5L19.5 7\"/>", "x": "<path d=\"M6 6l12 12M18 6 6 18\"/>", "clock": "<circle cx=\"12\" cy=\"13\" r=\"8\"/><path d=\"M12 9v4.5l3 2M9.5 2.5h5\"/>", "scale": "<path d=\"M12 3v17M7.5 20.5h9M4 7h16\"/><path d=\"M6.5 7 3.5 14a3 3 0 0 0 6 0zM17.5 7l-3 7a3 3 0 0 0 6 0z\"/>", "play": "<path d=\"M7 4.5v15l12-7.5z\" fill=\"currentColor\"/>", "pause": "<path d=\"M8.5 5v14M15.5 5v14\"/>", "plus": "<path d=\"M12 5v14M5 12h14\"/>", "refresh": "<path d=\"M20 11.5A8 8 0 0 0 5.6 7.2L3.5 9.5\"/><path d=\"M3.5 4.5v5h5\"/><path d=\"M4 12.5a8 8 0 0 0 14.4 4.3l2.1-2.3\"/><path d=\"M20.5 19.5v-5h-5\"/>", "stop": "<rect x=\"6\" y=\"6\" width=\"12\" height=\"12\" rx=\"2\"/>", "download": "<path d=\"M12 3.5v11M7 10l5 5 5-5M4.5 20h15\"/>", "copy": "<rect x=\"8.5\" y=\"8.5\" width=\"12\" height=\"12\" rx=\"2\"/><path d=\"M15.5 8.5V5.5a2 2 0 0 0-2-2h-8a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3\"/>", "back": "<path d=\"M4.5 12h15M13.5 6l6 6-6 6\"/>", "fwd": "<path d=\"M19.5 12h-15M10.5 6l-6 6 6 6\"/>", "trash": "<path d=\"M4 7h16M9.5 7V4h5v3M6 7l1 13.5h10L18 7\"/>", "save": "<path d=\"M5 3.5h11l3.5 3.5v13.5H5z\"/><path d=\"M8 3.5V8h7V3.5M8 20.5V14h8.5v6.5\"/>", "wheel": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4\"/>", "book": "<path d=\"M12 6.5C10 4.8 7 4.5 3.5 5v13.5c3.5-.5 6.5-.2 8.5 1.5 2-1.7 5-2 8.5-1.5V5c-3.5-.5-6.5-.2-8.5 1.5zM12 6.5V20\"/>", "camera": "<rect x=\"3.5\" y=\"3.5\" width=\"17\" height=\"17\" rx=\"5\"/><circle cx=\"12\" cy=\"12\" r=\"4\"/><circle cx=\"17\" cy=\"7\" r=\"1\" fill=\"currentColor\"/>", "qr": "<rect x=\"3.5\" y=\"3.5\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"13.5\" y=\"3.5\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"3.5\" y=\"13.5\" width=\"7\" height=\"7\" rx=\"1\"/><path d=\"M13.5 13.5h3v3h-3zM20.5 13.5v.01M17 20.5h3.5v-3.5M13.5 20.5v.01\"/>"};
 const ic = n => '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+ICONS[n]+'</svg>';
+
+/* ================= site QR ================= */
+const SITE_URL = 'https://mrhishamfadhil-dot.github.io/tamkeen/';
+const SITE_QR_VB = 41;
+const SITE_QR_PATH = "M4,4h7v1h-7zM12,4h6v1h-6zM21,4h4v1h-4zM27,4h1v1h-1zM30,4h7v1h-7zM4,5h1v1h-1zM10,5h1v1h-1zM13,5h3v1h-3zM18,5h4v1h-4zM24,5h1v1h-1zM26,5h1v1h-1zM30,5h1v1h-1zM36,5h1v1h-1zM4,6h1v1h-1zM6,6h3v1h-3zM10,6h1v1h-1zM14,6h1v1h-1zM16,6h2v1h-2zM25,6h4v1h-4zM30,6h1v1h-1zM32,6h3v1h-3zM36,6h1v1h-1zM4,7h1v1h-1zM6,7h3v1h-3zM10,7h1v1h-1zM13,7h1v1h-1zM16,7h2v1h-2zM19,7h1v1h-1zM22,7h2v1h-2zM26,7h1v1h-1zM28,7h1v1h-1zM30,7h1v1h-1zM32,7h3v1h-3zM36,7h1v1h-1zM4,8h1v1h-1zM6,8h3v1h-3zM10,8h1v1h-1zM12,8h1v1h-1zM14,8h2v1h-2zM17,8h1v1h-1zM19,8h1v1h-1zM21,8h3v1h-3zM26,8h3v1h-3zM30,8h1v1h-1zM32,8h3v1h-3zM36,8h1v1h-1zM4,9h1v1h-1zM10,9h1v1h-1zM12,9h1v1h-1zM16,9h4v1h-4zM25,9h1v1h-1zM30,9h1v1h-1zM36,9h1v1h-1zM4,10h7v1h-7zM12,10h1v1h-1zM14,10h1v1h-1zM16,10h1v1h-1zM18,10h1v1h-1zM20,10h1v1h-1zM22,10h1v1h-1zM24,10h1v1h-1zM26,10h1v1h-1zM28,10h1v1h-1zM30,10h7v1h-7zM13,11h3v1h-3zM18,11h2v1h-2zM22,11h4v1h-4zM27,11h1v1h-1zM5,12h7v1h-7zM13,12h3v1h-3zM17,12h1v1h-1zM19,12h1v1h-1zM21,12h3v1h-3zM26,12h2v1h-2zM31,12h2v1h-2zM36,12h1v1h-1zM4,13h2v1h-2zM8,13h2v1h-2zM12,13h2v1h-2zM20,13h6v1h-6zM27,13h1v1h-1zM30,13h2v1h-2zM33,13h4v1h-4zM7,14h2v1h-2zM10,14h2v1h-2zM13,14h1v1h-1zM15,14h2v1h-2zM19,14h1v1h-1zM21,14h1v1h-1zM25,14h2v1h-2zM30,14h1v1h-1zM32,14h1v1h-1zM34,14h2v1h-2zM6,15h3v1h-3zM11,15h1v1h-1zM13,15h6v1h-6zM21,15h2v1h-2zM25,15h1v1h-1zM28,15h1v1h-1zM32,15h5v1h-5zM4,16h1v1h-1zM7,16h2v1h-2zM10,16h1v1h-1zM12,16h6v1h-6zM20,16h1v1h-1zM23,16h1v1h-1zM26,16h4v1h-4zM31,16h3v1h-3zM35,16h2v1h-2zM5,17h1v1h-1zM7,17h1v1h-1zM12,17h1v1h-1zM15,17h1v1h-1zM18,17h3v1h-3zM22,17h4v1h-4zM27,17h1v1h-1zM29,17h2v1h-2zM33,17h4v1h-4zM4,18h1v1h-1zM6,18h1v1h-1zM9,18h5v1h-5zM15,18h2v1h-2zM22,18h1v1h-1zM24,18h2v1h-2zM29,18h3v1h-3zM34,18h2v1h-2zM5,19h1v1h-1zM7,19h1v1h-1zM12,19h2v1h-2zM15,19h2v1h-2zM18,19h2v1h-2zM24,19h3v1h-3zM28,19h3v1h-3zM34,19h1v1h-1zM5,20h1v1h-1zM10,20h2v1h-2zM13,20h2v1h-2zM16,20h1v1h-1zM20,20h3v1h-3zM26,20h4v1h-4zM31,20h2v1h-2zM36,20h1v1h-1zM5,21h1v1h-1zM9,21h1v1h-1zM12,21h1v1h-1zM14,21h2v1h-2zM17,21h9v1h-9zM27,21h1v1h-1zM30,21h2v1h-2zM33,21h2v1h-2zM36,21h1v1h-1zM4,22h1v1h-1zM8,22h3v1h-3zM13,22h1v1h-1zM15,22h2v1h-2zM18,22h3v1h-3zM25,22h1v1h-1zM28,22h2v1h-2zM31,22h2v1h-2zM34,22h2v1h-2zM4,23h2v1h-2zM8,23h1v1h-1zM12,23h2v1h-2zM15,23h1v1h-1zM18,23h1v1h-1zM20,23h3v1h-3zM24,23h3v1h-3zM28,23h2v1h-2zM31,23h4v1h-4zM5,24h1v1h-1zM7,24h1v1h-1zM9,24h2v1h-2zM14,24h5v1h-5zM20,24h3v1h-3zM26,24h4v1h-4zM32,24h2v1h-2zM35,24h1v1h-1zM4,25h2v1h-2zM8,25h1v1h-1zM11,25h1v1h-1zM13,25h1v1h-1zM16,25h4v1h-4zM23,25h2v1h-2zM27,25h1v1h-1zM30,25h1v1h-1zM33,25h1v1h-1zM36,25h1v1h-1zM4,26h1v1h-1zM6,26h1v1h-1zM8,26h1v1h-1zM10,26h1v1h-1zM13,26h2v1h-2zM16,26h1v1h-1zM19,26h2v1h-2zM24,26h3v1h-3zM28,26h3v1h-3zM35,26h1v1h-1zM4,27h1v1h-1zM8,27h1v1h-1zM12,27h3v1h-3zM17,27h1v1h-1zM22,27h1v1h-1zM24,27h4v1h-4zM29,27h1v1h-1zM31,27h5v1h-5zM4,28h1v1h-1zM6,28h5v1h-5zM13,28h6v1h-6zM20,28h2v1h-2zM26,28h7v1h-7zM35,28h2v1h-2zM12,29h2v1h-2zM16,29h1v1h-1zM19,29h2v1h-2zM23,29h2v1h-2zM28,29h1v1h-1zM32,29h1v1h-1zM34,29h1v1h-1zM36,29h1v1h-1zM4,30h7v1h-7zM12,30h5v1h-5zM18,30h5v1h-5zM24,30h5v1h-5zM30,30h1v1h-1zM32,30h1v1h-1zM34,30h2v1h-2zM4,31h1v1h-1zM10,31h1v1h-1zM12,31h1v1h-1zM15,31h1v1h-1zM22,31h1v1h-1zM25,31h4v1h-4zM32,31h4v1h-4zM4,32h1v1h-1zM6,32h3v1h-3zM10,32h1v1h-1zM12,32h1v1h-1zM17,32h1v1h-1zM19,32h1v1h-1zM26,32h1v1h-1zM28,32h6v1h-6zM35,32h2v1h-2zM4,33h1v1h-1zM6,33h3v1h-3zM10,33h1v1h-1zM12,33h1v1h-1zM14,33h2v1h-2zM18,33h1v1h-1zM20,33h1v1h-1zM22,33h4v1h-4zM29,33h1v1h-1zM32,33h3v1h-3zM36,33h1v1h-1zM4,34h1v1h-1zM6,34h3v1h-3zM10,34h1v1h-1zM12,34h1v1h-1zM16,34h1v1h-1zM19,34h2v1h-2zM22,34h1v1h-1zM24,34h1v1h-1zM26,34h1v1h-1zM28,34h4v1h-4zM33,34h1v1h-1zM4,35h1v1h-1zM10,35h1v1h-1zM12,35h1v1h-1zM17,35h1v1h-1zM19,35h2v1h-2zM22,35h2v1h-2zM25,35h1v1h-1zM32,35h3v1h-3zM4,36h7v1h-7zM14,36h1v1h-1zM16,36h2v1h-2zM19,36h2v1h-2zM22,36h2v1h-2zM26,36h1v1h-1zM28,36h1v1h-1zM30,36h2v1h-2zM35,36h1v1h-1z";
+const siteQrSvg = () => `<svg viewBox="0 0 ${SITE_QR_VB} ${SITE_QR_VB}" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges" role="img" aria-label="باركود رابط مسابقة تمكين"><rect width="${SITE_QR_VB}" height="${SITE_QR_VB}" fill="#fff"/><path d="${SITE_QR_PATH}" fill="#0c1024"/></svg>`;
+let qrLastFocus = null;
+function openSiteQr(){
+  let m = document.getElementById('qrModal');
+  if(!m){
+    document.body.insertAdjacentHTML('beforeend', `<div class="qr-modal" id="qrModal" hidden><div class="qr-sheet" role="dialog" aria-modal="true" aria-labelledby="qrTitle">`+
+      `<button class="qr-close" id="qrClose" type="button" aria-label="إغلاق">${ic('x')}</button>`+
+      `<h2 id="qrTitle">ادخل مسابقة «تمكين»</h2><p>صوّر الباركود بكاميرا الجوال وستفتح المسابقة مباشرة</p>`+
+      `<div class="qr-big">${siteQrSvg()}</div><div class="qr-url" dir="ltr">mrhishamfadhil-dot.github.io/tamkeen</div>`+
+      `<button class="small-btn" id="qrCopy" type="button">${ic('copy')} نسخ الرابط</button></div></div>`);
+    m = document.getElementById('qrModal');
+    m.addEventListener('click', e=>{ if(e.target===m) closeSiteQr(); });
+    document.getElementById('qrClose').onclick = closeSiteQr;
+    document.getElementById('qrCopy').onclick = async ()=>{
+      const btn = document.getElementById('qrCopy'); let ok = false;
+      try{ if(navigator.clipboard && navigator.clipboard.writeText){ await navigator.clipboard.writeText(SITE_URL); ok = true; } }catch(err){}
+      if(!ok){ try{ const r = document.createRange(); r.selectNodeContents(m.querySelector('.qr-url')); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); }catch(err){} }
+      btn.innerHTML = ok ? ic('check')+' تم نسخ الرابط' : 'حدّد الرابط وانسخه';
+      setTimeout(()=>{ btn.innerHTML = ic('copy')+' نسخ الرابط'; }, 2200);
+    };
+    document.addEventListener('keydown', e=>{ if(e.key==='Escape' && !m.hidden) closeSiteQr(); });
+  }
+  qrLastFocus = document.activeElement;
+  m.hidden = false; document.getElementById('qrClose').focus();
+}
+function closeSiteQr(){
+  const m = document.getElementById('qrModal'); if(!m) return;
+  m.hidden = true; if(qrLastFocus && qrLastFocus.focus) qrLastFocus.focus();
+}
 
 /* ================= state ================= */
 const S = {
@@ -1159,8 +1213,13 @@ function renderTitle(){
         <span class="pill b">مهندس ميكاترونكس</span>
       </div>
       <div class="credit-copyright">© جميع الحقوق محفوظة للأستاذ هشام فاضل السعيدي — يُمنع نسخ الأداة أو إعادة نشرها دون إذن</div>
+      <button class="site-qr-btn" id="siteQrBtn" type="button" aria-label="إظهار باركود الدخول إلى المسابقة">
+        <span class="sq-mini">${siteQrSvg()}</span>
+        <span class="sq-text"><b>${ic('qr')} باركود المسابقة</b><span>اضغط لتكبيره، ثم صوّره بكاميرا الجوال للدخول مباشرة</span></span>
+      </button>
     </section>
   </div>`;
+  $('#siteQrBtn').onclick = ()=>{ playOptionClickSfx(); openSiteQr(); };
   if($('#seatingBtn')) $('#seatingBtn').onclick = ()=>{ playOptionClickSfx(); go('seating'); };
   $('#startBtn').onclick = ()=>{ playOptionClickSfx(); go('setup'); };
 }
