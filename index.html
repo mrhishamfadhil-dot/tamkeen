@@ -356,7 +356,13 @@ input[type=text]::placeholder,textarea::placeholder{color:var(--text-faint)}
   max-width:min(1300px,100%);margin-inline:auto;width:100%;overflow-wrap:break-word;
 }
 .q-body p{margin:0 0 10px}
-.q-body img{max-width:100%;height:auto;border-radius:10px;margin:14px 0;background:#fff;padding:10px}
+.q-body img{display:block;max-width:100%;height:auto;max-height:58vh;object-fit:contain;border-radius:10px;margin:14px 0;background:#fff;padding:10px}
+.q-body.compact img{max-height:30vh}
+.qa-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;width:100%;max-width:min(1300px,100%);margin-inline:auto;align-items:start}
+.qa-grid .q-body,.qa-grid .ans-body{max-width:none;margin:0}
+.qa-grid .q-body{font-size:clamp(18px,1.7vw,24px)}
+.qa-grid .q-body img{max-height:46vh}
+@media (min-width:980px){.qa-grid{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}.qa-grid .ans-body{max-height:none;position:sticky;top:96px}}
 .q-table{overflow-x:auto;max-width:100%;margin:12px 0}
 .q-table table{border-collapse:collapse;font-size:.85em;font-variant-numeric:tabular-nums;background:var(--panel)}
 .q-table th,.q-table td{border:1px solid var(--panel-line);padding:6px 14px;text-align:center;white-space:nowrap}
@@ -368,7 +374,7 @@ input[type=text]::placeholder,textarea::placeholder{color:var(--text-faint)}
   max-height:44vh;overflow-y:auto;max-width:min(1300px,100%);margin-inline:auto;width:100%;overflow-wrap:break-word;
 }
 .ans-title{color:var(--good);font-weight:700;font-size:15px;margin-bottom:10px;display:flex;align-items:center;gap:6px}
-.ans-body img{max-width:100%;height:auto;border-radius:10px;margin:14px 0;background:#fff;padding:10px}
+.ans-body img{display:block;max-width:100%;height:auto;max-height:46vh;object-fit:contain;border-radius:10px;margin:14px 0;background:#fff;padding:10px}
 .ans-part{margin:10px 0}
 .ans-part .lab{color:var(--good);font-weight:700}
 
@@ -2219,7 +2225,7 @@ function renderJudgeVerdict(){
   S.judgeTimeLeft = JUDGE_DECISION_TIME;
   stage.innerHTML = `
   <div class="screen">
-    <div class="q-body" style="max-height:28vh">${renderQuestionHtml(it)}</div>
+    <div class="q-body compact">${renderQuestionHtml(it)}</div>
     <div class="center-msg" style="padding-top:6px">
       <div class="timer-wrap" style="margin-bottom:2px">
         <div class="timer-ring" id="judgeRing" style="width:100px;height:100px">
@@ -2279,10 +2285,12 @@ function renderAnswer(){
   pendingJudgeCorrect = null;
   stage.innerHTML = `
   <div class="screen">
-    <div class="q-body" style="max-height:22vh">${renderQuestionHtml(it)}</div>
-    <div class="ans-body">
-      <div class="ans-title">${ic('book')} الإجابة النموذجية</div>
-      ${renderAnswerHtml(it)}
+    <div class="qa-grid">
+      <div class="q-body">${renderQuestionHtml(it)}</div>
+      <div class="ans-body">
+        <div class="ans-title">${ic('book')} الإجابة النموذجية</div>
+        ${renderAnswerHtml(it)}
+      </div>
     </div>
     ${S.judgeMode ? (S.judgeTimedOut ? `
     <div class="judge-info">${ic('clock')} انتهى وقت <b>${escapeHtml(judgeName)}</b> (${JUDGE_DECISION_TIME} ثانية) قبل أن يقرر — لا يوجد حكم لهذه الجولة.</div>
