@@ -477,7 +477,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
 </div>
 
 <audio id="bgMusic" src="question-music.mp3" loop preload="auto"></audio>
-<audio id="wheelSfx" src="wheel-spin.mp3" preload="auto"></audio>
+<audio id="wheelSfx" src="wheel-spin-soft.mp3" preload="auto"></audio>
 <audio id="ambientMusic" src="ambient-bgm.mp3" loop preload="auto"></audio>
 <audio id="optionClickSfx" src="option-click.mp3" preload="auto"></audio>
 <audio id="backSfx" src="back-tone.mp3" preload="auto"></audio>
@@ -976,7 +976,8 @@ function playBackSfx(){
 // stray native loop-restart can never race against stopWheelSfx() and start playing again right after
 // a spin has already landed.
 const wheelSfxEl = document.getElementById('wheelSfx');
-const WHEEL_SFX_BASE_VOL = 0.55;
+// the quieter level is baked into wheel-spin-soft.mp3 itself (iPhone/iPad ignore .volume), so play it at full
+const WHEEL_SFX_BASE_VOL = 1;
 if(wheelSfxEl) wheelSfxEl.volume = WHEEL_SFX_BASE_VOL;
 let wheelSfxStopTimer = null;
 let wheelSfxFadeTimer = null;
