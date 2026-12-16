@@ -1332,7 +1332,6 @@ function renderTitle(){
       </div>
       <div class="hero-art" aria-hidden="true"><svg viewBox="0 0 400 400" role="img" aria-label="رسم ذرّة"><circle cx="200" cy="200" r="186" fill="#ffffff" opacity=".06"/><circle cx="200" cy="200" r="120" fill="#ffffff" opacity=".05"/><g class="atom-spin"><g fill="none" stroke="#ffffff" stroke-opacity=".6" stroke-width="3"><ellipse cx="200" cy="200" rx="170" ry="62" transform="rotate(0 200 200)"/><ellipse cx="200" cy="200" rx="170" ry="62" transform="rotate(60 200 200)"/><ellipse cx="200" cy="200" rx="170" ry="62" transform="rotate(-60 200 200)"/></g><circle cx="40.3" cy="178.8" r="12" fill="#ffc21a"/><circle cx="36.8" cy="175.3" r="4" fill="#fff3c4"/><circle cx="178.6" cy="279.5" r="12" fill="#ffc21a"/><circle cx="175.1" cy="276.0" r="4" fill="#fff3c4"/><circle cx="120.5" cy="221.2" r="12" fill="#ffc21a"/><circle cx="117.0" cy="217.7" r="4" fill="#fff3c4"/></g><circle cx="181.8" cy="189.5" r="16" fill="#c9d4ff"/><circle cx="180.3" cy="188.0" r="14.5" fill="#ffffff"/><circle cx="176.8" cy="184.5" r="4.5" fill="#fff" opacity=".55"/><circle cx="200.0" cy="179.0" r="16" fill="#d8420d"/><circle cx="198.5" cy="177.5" r="14.5" fill="#ff5b1f"/><circle cx="195.0" cy="174.0" r="4.5" fill="#fff" opacity=".55"/><circle cx="218.2" cy="189.5" r="16" fill="#c9d4ff"/><circle cx="216.7" cy="188.0" r="14.5" fill="#ffffff"/><circle cx="213.2" cy="184.5" r="4.5" fill="#fff" opacity=".55"/><circle cx="200.0" cy="200.0" r="16" fill="#d8420d"/><circle cx="198.5" cy="198.5" r="14.5" fill="#ff5b1f"/><circle cx="195.0" cy="195.0" r="4.5" fill="#fff" opacity=".55"/><circle cx="181.8" cy="210.5" r="16" fill="#d8420d"/><circle cx="180.3" cy="209.0" r="14.5" fill="#ff5b1f"/><circle cx="176.8" cy="205.5" r="4.5" fill="#fff" opacity=".55"/><circle cx="200.0" cy="221.0" r="16" fill="#c9d4ff"/><circle cx="198.5" cy="219.5" r="14.5" fill="#ffffff"/><circle cx="195.0" cy="216.0" r="4.5" fill="#fff" opacity=".55"/><circle cx="218.2" cy="210.5" r="16" fill="#d8420d"/><circle cx="216.7" cy="209.0" r="14.5" fill="#ff5b1f"/><circle cx="213.2" cy="205.5" r="4.5" fill="#fff" opacity=".55"/></svg></div>
     </section>
-    ${aboutSectionHtml()}
     <section class="credit-block">
       <div class="credit-insta">
         <a class="insta-qr" href="${INSTAGRAM_URL}" target="_blank" rel="noopener" title="اضغط أو امسح للمتابعة على إنستغرام">
@@ -1357,6 +1356,7 @@ function renderTitle(){
         <span class="sq-text"><b>${ic('qr')} باركود المسابقة</b><span>اضغط لتكبيره، ثم صوّره بكاميرا الجوال للدخول مباشرة</span></span>
       </button>
     </section>
+    ${aboutSectionHtml()}
   </div>`;
   $('#siteQrBtn').onclick = ()=>{ playOptionClickSfx(); openSiteQr(); };
   if($('#seatingBtn')) $('#seatingBtn').onclick = ()=>{ playOptionClickSfx(); go('seating'); };
