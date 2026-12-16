@@ -96,6 +96,14 @@ img{max-width:100%}
 .iconbtn.muted{background:transparent;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35);opacity:.55}
 .iconbtn.muted::after{content:"";position:absolute;width:30px;height:2.5px;background:#fff;transform:rotate(-45deg);border-radius:2px}
 .iconbtn{position:relative}
+.vol{position:relative;display:flex;align-items:center;gap:2px;height:48px;padding:0 4px;border-radius:12px;background:rgba(255,255,255,.12)}
+.vol-btn{width:40px;height:40px;border-radius:10px;background:transparent;color:#fff;display:flex;align-items:center;justify-content:center;transition:background .15s}
+.vol-btn:hover{background:rgba(255,255,255,.2)}
+.vol-btn:disabled{opacity:.35;cursor:default;background:transparent}
+.vol-btn .i{width:22px;height:22px}
+.vol-bars{display:flex;align-items:flex-end;gap:3px;height:24px;padding:0 6px}
+.vol-bars i{display:block;width:5px;border-radius:2px;background:rgba(255,255,255,.28);transition:background .15s}
+.vol-bars i.on{background:var(--sun)}
 
 .stage{
   flex:1;display:flex;flex-direction:column;gap:20px;position:relative;
@@ -436,8 +444,14 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
 @media (max-width:600px){
   body{font-size:16px}
   .brand-tag{display:none}
-  .brand-mark{font-size:26px}
-  .iconbtn{width:44px;height:44px}
+  .brand-mark{font-size:24px}
+  .iconbtn{width:42px;height:42px}
+  .vol{height:42px;padding:0 2px}
+  .vol-btn{width:38px;height:42px}
+  .vol-bars{display:none}
+  .vol::before,.vol::after{content:"";position:absolute;bottom:5px;height:3px;border-radius:2px;inset-inline-start:9px}
+  .vol::before{inset-inline-end:9px;background:rgba(255,255,255,.28)}
+  .vol::after{width:calc((100% - 18px) * var(--lvf,.5));background:var(--sun)}
   .iconbtn .i{width:22px;height:22px}
   .topbtns{gap:6px}
   .hero{grid-template-columns:minmax(0,1fr);min-height:0;padding-top:20px;gap:4px}
@@ -482,6 +496,11 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
   <header class="topbar">
     <div class="brand"><span class="brand-mark">تمكين</span><span class="brand-tag">نتنافس لنتمكّن</span></div>
     <div class="topbtns">
+      <div class="vol" id="vol" role="group" aria-label="مستوى صوت الموسيقى">
+        <button class="vol-btn" id="volDown" type="button" title="خفض صوت الموسيقى" aria-label="خفض صوت الموسيقى"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+        <span class="vol-bars" aria-hidden="true"><i style="height:30%"></i><i style="height:40%"></i><i style="height:50%"></i><i style="height:60%"></i><i style="height:70%"></i><i style="height:80%"></i><i style="height:90%"></i><i style="height:100%"></i></span>
+        <button class="vol-btn" id="volUp" type="button" title="رفع صوت الموسيقى" aria-label="رفع صوت الموسيقى"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+      </div>
       <button class="iconbtn" id="musicBtn" title="صوت الخلفية والموسيقى" aria-label="صوت الخلفية والموسيقى"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></button>
       <button class="iconbtn" id="sfxBtn" title="نغمات الضغط على الأزرار" aria-label="نغمات الضغط على الأزرار"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 8 2.5 8h-17S6 15 6 9z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg></button>
       <button class="iconbtn" id="boardBtn" title="مؤشر التمكين" aria-label="مؤشر التمكين"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 6h3v1.5A3.5 3.5 0 0 1 16.6 11M7 6H4v1.5A3.5 3.5 0 0 0 7.4 11"/><path d="M12 14v4M8 21h8M9.5 18h5"/></svg></button>
@@ -506,7 +525,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
 <script src="roster.js"></script>
 <script>
 /* ================= icons ================= */
-const ICONS = {"music": "<path d=\"M9 18V5l11-2v13\"/><circle cx=\"6\" cy=\"18\" r=\"3\"/><circle cx=\"17\" cy=\"16\" r=\"3\"/>", "bell": "<path d=\"M6 9a6 6 0 0 1 12 0c0 6 2.5 8 2.5 8h-17S6 15 6 9z\"/><path d=\"M10 20.5a2.2 2.2 0 0 0 4 0\"/>", "trophy": "<path d=\"M7 4h10v5a5 5 0 0 1-10 0z\"/><path d=\"M17 6h3v1.5A3.5 3.5 0 0 1 16.6 11M7 6H4v1.5A3.5 3.5 0 0 0 7.4 11\"/><path d=\"M12 14v4M8 21h8M9.5 18h5\"/>", "home": "<path d=\"M3 10.5 12 3l9 7.5\"/><path d=\"M5.5 9v12h13V9\"/><path d=\"M10 21v-6h4v6\"/>", "dice": "<rect x=\"3.5\" y=\"3.5\" width=\"17\" height=\"17\" rx=\"3.5\"/><circle cx=\"8.5\" cy=\"8.5\" r=\"1.2\" fill=\"currentColor\"/><circle cx=\"12\" cy=\"12\" r=\"1.2\" fill=\"currentColor\"/><circle cx=\"15.5\" cy=\"15.5\" r=\"1.2\" fill=\"currentColor\"/>", "user": "<circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21a8 8 0 0 1 16 0\"/>", "users": "<circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20a6.5 6.5 0 0 1 13 0\"/><path d=\"M15.5 4.6a3.5 3.5 0 0 1 0 6.8M17.5 13.6A6.5 6.5 0 0 1 21.5 20\"/>", "check": "<path d=\"M4.5 12.5l5 5L19.5 7\"/>", "x": "<path d=\"M6 6l12 12M18 6 6 18\"/>", "clock": "<circle cx=\"12\" cy=\"13\" r=\"8\"/><path d=\"M12 9v4.5l3 2M9.5 2.5h5\"/>", "scale": "<path d=\"M12 3v17M7.5 20.5h9M4 7h16\"/><path d=\"M6.5 7 3.5 14a3 3 0 0 0 6 0zM17.5 7l-3 7a3 3 0 0 0 6 0z\"/>", "play": "<path d=\"M7 4.5v15l12-7.5z\" fill=\"currentColor\"/>", "pause": "<path d=\"M8.5 5v14M15.5 5v14\"/>", "plus": "<path d=\"M12 5v14M5 12h14\"/>", "refresh": "<path d=\"M20 11.5A8 8 0 0 0 5.6 7.2L3.5 9.5\"/><path d=\"M3.5 4.5v5h5\"/><path d=\"M4 12.5a8 8 0 0 0 14.4 4.3l2.1-2.3\"/><path d=\"M20.5 19.5v-5h-5\"/>", "stop": "<rect x=\"6\" y=\"6\" width=\"12\" height=\"12\" rx=\"2\"/>", "download": "<path d=\"M12 3.5v11M7 10l5 5 5-5M4.5 20h15\"/>", "copy": "<rect x=\"8.5\" y=\"8.5\" width=\"12\" height=\"12\" rx=\"2\"/><path d=\"M15.5 8.5V5.5a2 2 0 0 0-2-2h-8a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3\"/>", "back": "<path d=\"M4.5 12h15M13.5 6l6 6-6 6\"/>", "fwd": "<path d=\"M19.5 12h-15M10.5 6l-6 6 6 6\"/>", "trash": "<path d=\"M4 7h16M9.5 7V4h5v3M6 7l1 13.5h10L18 7\"/>", "save": "<path d=\"M5 3.5h11l3.5 3.5v13.5H5z\"/><path d=\"M8 3.5V8h7V3.5M8 20.5V14h8.5v6.5\"/>", "wheel": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4\"/>", "book": "<path d=\"M12 6.5C10 4.8 7 4.5 3.5 5v13.5c3.5-.5 6.5-.2 8.5 1.5 2-1.7 5-2 8.5-1.5V5c-3.5-.5-6.5-.2-8.5 1.5zM12 6.5V20\"/>", "camera": "<rect x=\"3.5\" y=\"3.5\" width=\"17\" height=\"17\" rx=\"5\"/><circle cx=\"12\" cy=\"12\" r=\"4\"/><circle cx=\"17\" cy=\"7\" r=\"1\" fill=\"currentColor\"/>", "qr": "<rect x=\"3.5\" y=\"3.5\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"13.5\" y=\"3.5\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"3.5\" y=\"13.5\" width=\"7\" height=\"7\" rx=\"1\"/><path d=\"M13.5 13.5h3v3h-3zM20.5 13.5v.01M17 20.5h3.5v-3.5M13.5 20.5v.01\"/>"};
+const ICONS = {"music": "<path d=\"M9 18V5l11-2v13\"/><circle cx=\"6\" cy=\"18\" r=\"3\"/><circle cx=\"17\" cy=\"16\" r=\"3\"/>", "bell": "<path d=\"M6 9a6 6 0 0 1 12 0c0 6 2.5 8 2.5 8h-17S6 15 6 9z\"/><path d=\"M10 20.5a2.2 2.2 0 0 0 4 0\"/>", "trophy": "<path d=\"M7 4h10v5a5 5 0 0 1-10 0z\"/><path d=\"M17 6h3v1.5A3.5 3.5 0 0 1 16.6 11M7 6H4v1.5A3.5 3.5 0 0 0 7.4 11\"/><path d=\"M12 14v4M8 21h8M9.5 18h5\"/>", "home": "<path d=\"M3 10.5 12 3l9 7.5\"/><path d=\"M5.5 9v12h13V9\"/><path d=\"M10 21v-6h4v6\"/>", "dice": "<rect x=\"3.5\" y=\"3.5\" width=\"17\" height=\"17\" rx=\"3.5\"/><circle cx=\"8.5\" cy=\"8.5\" r=\"1.2\" fill=\"currentColor\"/><circle cx=\"12\" cy=\"12\" r=\"1.2\" fill=\"currentColor\"/><circle cx=\"15.5\" cy=\"15.5\" r=\"1.2\" fill=\"currentColor\"/>", "user": "<circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21a8 8 0 0 1 16 0\"/>", "users": "<circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M2.5 20a6.5 6.5 0 0 1 13 0\"/><path d=\"M15.5 4.6a3.5 3.5 0 0 1 0 6.8M17.5 13.6A6.5 6.5 0 0 1 21.5 20\"/>", "check": "<path d=\"M4.5 12.5l5 5L19.5 7\"/>", "x": "<path d=\"M6 6l12 12M18 6 6 18\"/>", "clock": "<circle cx=\"12\" cy=\"13\" r=\"8\"/><path d=\"M12 9v4.5l3 2M9.5 2.5h5\"/>", "scale": "<path d=\"M12 3v17M7.5 20.5h9M4 7h16\"/><path d=\"M6.5 7 3.5 14a3 3 0 0 0 6 0zM17.5 7l-3 7a3 3 0 0 0 6 0z\"/>", "play": "<path d=\"M7 4.5v15l12-7.5z\" fill=\"currentColor\"/>", "pause": "<path d=\"M8.5 5v14M15.5 5v14\"/>", "plus": "<path d=\"M12 5v14M5 12h14\"/>", "minus": "<path d=\"M5 12h14\"/>", "refresh": "<path d=\"M20 11.5A8 8 0 0 0 5.6 7.2L3.5 9.5\"/><path d=\"M3.5 4.5v5h5\"/><path d=\"M4 12.5a8 8 0 0 0 14.4 4.3l2.1-2.3\"/><path d=\"M20.5 19.5v-5h-5\"/>", "stop": "<rect x=\"6\" y=\"6\" width=\"12\" height=\"12\" rx=\"2\"/>", "download": "<path d=\"M12 3.5v11M7 10l5 5 5-5M4.5 20h15\"/>", "copy": "<rect x=\"8.5\" y=\"8.5\" width=\"12\" height=\"12\" rx=\"2\"/><path d=\"M15.5 8.5V5.5a2 2 0 0 0-2-2h-8a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h3\"/>", "back": "<path d=\"M4.5 12h15M13.5 6l6 6-6 6\"/>", "fwd": "<path d=\"M19.5 12h-15M10.5 6l-6 6 6 6\"/>", "trash": "<path d=\"M4 7h16M9.5 7V4h5v3M6 7l1 13.5h10L18 7\"/>", "save": "<path d=\"M5 3.5h11l3.5 3.5v13.5H5z\"/><path d=\"M8 3.5V8h7V3.5M8 20.5V14h8.5v6.5\"/>", "wheel": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4\"/>", "book": "<path d=\"M12 6.5C10 4.8 7 4.5 3.5 5v13.5c3.5-.5 6.5-.2 8.5 1.5 2-1.7 5-2 8.5-1.5V5c-3.5-.5-6.5-.2-8.5 1.5zM12 6.5V20\"/>", "camera": "<rect x=\"3.5\" y=\"3.5\" width=\"17\" height=\"17\" rx=\"5\"/><circle cx=\"12\" cy=\"12\" r=\"4\"/><circle cx=\"17\" cy=\"7\" r=\"1\" fill=\"currentColor\"/>", "qr": "<rect x=\"3.5\" y=\"3.5\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"13.5\" y=\"3.5\" width=\"7\" height=\"7\" rx=\"1\"/><rect x=\"3.5\" y=\"13.5\" width=\"7\" height=\"7\" rx=\"1\"/><path d=\"M13.5 13.5h3v3h-3zM20.5 13.5v.01M17 20.5h3.5v-3.5M13.5 20.5v.01\"/>"};
 const ic = n => '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+ICONS[n]+'</svg>';
 
 /* ================= site QR ================= */
@@ -990,7 +1009,7 @@ function playTick(){
 
 /* ================= background question music ================= */
 const bgMusicEl = document.getElementById('bgMusic');
-if(bgMusicEl) bgMusicEl.volume = 0.35; // background level — shouldn't drown out the class
+// background level (0.35) is applied by applyMusicVolume() below — shouldn't drown out the class
 function playBgMusic(){
   if(S.mutedMusic || !bgMusicEl) return;
   bgMusicEl.play().catch(()=>{}); // ignore autoplay-block errors; it'll play on the next user gesture
@@ -1001,13 +1020,64 @@ function pauseBgMusic(){
 
 /* ================= ambient background music (plays outside question rounds) ================= */
 const ambientMusicEl = document.getElementById('ambientMusic');
-if(ambientMusicEl) ambientMusicEl.volume = 0.3;
+// ambient level (0.3) is applied by applyMusicVolume() below
 function playAmbientMusic(){
   if(S.mutedMusic || !ambientMusicEl) return;
   ambientMusicEl.play().catch(()=>{}); // ignore autoplay-block errors; unlocked on first user gesture
 }
 function pauseAmbientMusic(){
   if(ambientMusicEl) ambientMusicEl.pause();
+}
+
+/* ================= music volume (− / + in the top bar) ================= */
+// 8 steps, ~3 dB apart, around the designed level (step 4 = 0.35 questions / 0.3 ambient).
+// Computers and Android honour media .volume; iPhone/iPad ignore it, so there the two music tracks are
+// routed through a Web Audio gain node — created on the first tap, because iOS only starts audio on a tap.
+const MUSIC_STEPS = 8, MUSIC_DEFAULT_STEP = 4;
+const MUSIC_TRACKS = [[bgMusicEl, 0.35], [ambientMusicEl, 0.3]].filter(t=>t[0]);
+let musicStep = (()=>{ const v = loadLS('pcomp_music_step', MUSIC_DEFAULT_STEP); return (Number.isInteger(v) && v>=0 && v<=MUSIC_STEPS) ? v : MUSIC_DEFAULT_STEP; })();
+const MEDIA_VOLUME_WORKS = (()=>{ try{ const a = document.createElement('audio'); a.volume = 0.5; return Math.abs(a.volume - 0.5) < 0.01; }catch(e){ return true; } })();
+let musicCtx = null;
+const musicGainNodes = [];
+function musicLevelFor(base){ return musicStep<=0 ? 0 : Math.min(1, base * Math.pow(2, (musicStep - MUSIC_DEFAULT_STEP)/2)); }
+function applyMusicVolume(){
+  MUSIC_TRACKS.forEach(([el, base], i)=>{
+    const v = musicLevelFor(base);
+    if(musicGainNodes[i]) musicGainNodes[i].gain.value = v; else el.volume = v;
+  });
+  const box = document.getElementById('vol');
+  if(box){
+    box.style.setProperty('--lvf', String(musicStep/MUSIC_STEPS));
+    box.querySelectorAll('.vol-bars i').forEach((b,k)=>b.classList.toggle('on', k < musicStep));
+    document.getElementById('volDown').disabled = musicStep <= 0;
+    document.getElementById('volUp').disabled = musicStep >= MUSIC_STEPS;
+    box.title = 'مستوى صوت الموسيقى: ' + musicStep + ' من ' + MUSIC_STEPS;
+  }
+}
+function setupMusicGainGraph(){
+  if(MEDIA_VOLUME_WORKS) return;
+  if(musicCtx){ if(musicCtx.state !== 'running') musicCtx.resume().catch(()=>{}); return; }
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if(!AC) return;
+  try{
+    if(navigator.audioSession) navigator.audioSession.type = 'playback'; // keep playing like a normal <audio>
+    musicCtx = new AC();
+    MUSIC_TRACKS.forEach(([el], i)=>{
+      const src = musicCtx.createMediaElementSource(el);
+      const g = musicCtx.createGain();
+      src.connect(g); g.connect(musicCtx.destination);
+      musicGainNodes[i] = g;
+    });
+    applyMusicVolume();
+    if(musicCtx.state !== 'running') musicCtx.resume().catch(()=>{});
+  }catch(e){}
+}
+document.addEventListener('pointerdown', setupMusicGainGraph, true);
+document.addEventListener('keydown', setupMusicGainGraph, true);
+function changeMusicStep(d){
+  musicStep = Math.max(0, Math.min(MUSIC_STEPS, musicStep + d));
+  saveLS('pcomp_music_step', musicStep);
+  applyMusicVolume();
 }
 
 /* ================= short UI-feedback SFX (option click / back) ================= */
@@ -2620,6 +2690,10 @@ $('#sfxBtn').onclick = ()=>{
 };
 S.mutedMusic = loadLS('pcomp_muted_music', false);
 if(S.mutedMusic){ $('#musicBtn').classList.add('muted'); $('#musicBtn').title = 'صوت الخلفية والموسيقى (مكتوم)'; }
+$('#volDown').onclick = ()=>changeMusicStep(-1);
+// raising the level while music is muted also un-mutes it, so the button never looks dead
+$('#volUp').onclick = ()=>{ changeMusicStep(1); if(S.mutedMusic) $('#musicBtn').onclick(); };
+applyMusicVolume();
 S.mutedSfx = loadLS('pcomp_muted_sfx', false);
 if(S.mutedSfx){ $('#sfxBtn').classList.add('muted'); $('#sfxBtn').title = 'نغمات الضغط على الأزرار (مكتومة)'; }
 migrateLegacyTableLabels(); // carry forward any old "الطاولة N"-keyed scoreboard/rotation data to "المجموعة N"
